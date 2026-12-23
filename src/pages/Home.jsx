@@ -60,7 +60,7 @@ const Home = () => {
   return (
     <section ref={areaRef} className='home relative w-full overflow-hidden'>
       {/* Sans WebGL ou sans réseau, le texte et les boutons restent utilisables */}
-      {showScene && (
+      {showScene && !import.meta.env.SSR && (
         <ErrorBoundary>
           <Suspense fallback={null}>
             <HomeScene

@@ -9,8 +9,10 @@
 // public/og/<slug>.jpg. `early` : l'un de mes premiers projets.
 export const CATEGORIES = ["Mobile", "Jeux", "Web"];
 
-// Utilisés sur tous les projets : ajoutés automatiquement à chacun
+// Ajoutés automatiquement à chaque projet, sauf à ceux réalisés avec
+// App Inventor, qui se programme sans code ni dépôt
 const COMMON_TECHNOLOGIES = ["Git", "GitHub"];
+const APP_INVENTOR = "MIT APP INVENTOR";
 
 export const projects = [
   {
@@ -690,7 +692,7 @@ export const projects = [
     early: true,
     name: "Nombre Secret",
     category: "Jeux",
-    technologies: ["MIT APP INVENTOR"],
+    technologies: [APP_INVENTOR],
     summary: "Trouver un nombre avec le moins d'essais possible.",
     description:
       "Nombre Secret est un jeu mobile créé grâce à MIT App Inventor. Le but est de trouver un nombre choisi aléatoirement, en le moins de tentatives possible.",
@@ -710,7 +712,7 @@ export const projects = [
     early: true,
     name: "Message",
     category: "Mobile",
-    technologies: ["MIT APP INVENTOR"],
+    technologies: [APP_INVENTOR],
     summary: "Envoyer un message préenregistré en un clic.",
     description:
       "Message est l'un de mes premiers projets mobiles, réalisé grâce à MIT App Inventor. L'application permet d'envoyer des messages préenregistrés en un seul clic.",
@@ -728,7 +730,9 @@ export const projects = [
   },
 ].map((project) => ({
   ...project,
-  technologies: [...project.technologies, ...COMMON_TECHNOLOGIES],
+  technologies: project.technologies.includes(APP_INVENTOR)
+    ? project.technologies
+    : [...project.technologies, ...COMMON_TECHNOLOGIES],
 }));
 
 export const findProject = (slug) => projects.find((p) => p.slug === slug);

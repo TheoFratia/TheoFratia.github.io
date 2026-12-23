@@ -33,6 +33,9 @@ const PAGES = [
 // "mpa" : comme GitHub Pages, renvoie une 404 si la page n'a pas de fichier
 const server = await preview({ appType: "mpa", preview: { port: 4173, strictPort: true } });
 const origin = "http://localhost:4173";
+// GitHub Pages redirige /about vers /about/, ce serveur non : on ouvre
+// directement l'adresse finale
+const urlOf = (path) => origin + path.replace(/^([^?]*[^/?])(?=\?|$)/, "$1/");
 const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
@@ -53,7 +56,7 @@ const checkPage = async ({ path, text, key, textAfterKey, earlyKey }, viewport) 
   });
 
   try {
-    await page.goto(origin + path, { waitUntil: "load" });
+    await page.goto(urlOf(path), { waitUntil: "load" });
     const waitForText = (expected) =>
       page.waitForFunction(
         (t) => {
@@ -88,6 +91,26 @@ const checkPage = async ({ path, text, key, textAfterKey, earlyKey }, viewport) 
   return errors.length;
 };
 
+// Sans JavaScript, comme le lisent certains robots : le contenu de chaque page
+// doit déjà être dans son fichier HTML
+const checkStaticPages = async () => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  const pages = [{ path: "/", text: "Je recherche un emploi" }, ...PAGES].filter(
+    ({ path }) => !path.includes("?")
+  );
+  let missing = 0;
+  for (const { path, text } of pages) {
+    await page.goto(urlOf(path), { waitUntil: "domcontentloaded" });
+    if ((await page.innerText("#root")).includes(text)) continue;
+    missing++;
+    console.error(`✗ ${path} : contenu absent sans JavaScript`);
+  }
+  if (!missing) console.log(`✓ ${pages.length} pages lisibles sans JavaScript`);
+  await context.close();
+  return missing;
+};
+
 const results = [];
 for (const scene of SCENES)
   results.push(await checkPage(scene, { width: 640, height: 400 }));
@@ -97,6 +120,7 @@ const worker = async () => {
   while (queue.length) results.push(await checkPage(queue.shift()));
 };
 await Promise.all(Array.from({ length: 4 }, worker));
+results.push(await checkStaticPages());
 await browser.close();
 server.httpServer.close();
 process.exit(results.some(Boolean) ? 1 : 0);

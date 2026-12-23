@@ -63,7 +63,8 @@ export const ContactButton = ({ className = primary }) => {
       <button type='button' onClick={() => dialog.current.showModal()} className={className}>
         Me contacter
       </button>
-      {createPortal(
+      {/* Pas de document pendant le pré-rendu */}
+      {!import.meta.env.SSR && createPortal(
         <dialog
           ref={dialog}
           className='contact-dialog'

@@ -47,3 +47,10 @@ test("chaque compétence renvoie vers au moins un projet", () => {
   assert.ok(names.length > 10);
   for (const name of names) assert.ok(projectsUsing(name).length, name);
 });
+
+test("Git et GitHub ne sont pas attribués aux projets App Inventor", () => {
+  const made = projects.filter((p) => p.technologies.includes("MIT APP INVENTOR"));
+  assert.equal(made.length, 2);
+  for (const { technologies } of made) assert.deepEqual(technologies, ["MIT APP INVENTOR"]);
+  assert.equal(projectsUsing("Git").length, projects.length - made.length);
+});

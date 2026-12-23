@@ -39,6 +39,7 @@ export const TurnControls = ({ stage, goBy, goTo }) => {
         ))}
         <div
           ref={colorRef}
+          hidden // jusqu'à ce que useLiquid la découpe
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 flex gap-0.5 bg-blue-500 p-1 text-white sm:gap-1 [&[hidden]]:hidden'
         >

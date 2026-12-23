@@ -163,7 +163,7 @@ export const experiences = [
 
 export const formations = [
     {
-        title: "Master Informatique",
+        title: "Mastère Expert en Développement Mobile & IoT",
         school_name: "Ynov Lyon",
         icon: ynov,
         iconBg: "#479c90",
@@ -185,7 +185,7 @@ export const formations = [
         ],
     },
     {
-        title: "Diplôme D'Étude Collégiales, Option Jeux",
+        title: "Diplôme d'études collégiales, option Jeux",
         school_name: "Cégep de la Pocatière, Canada",
         icon: LaPoc,
         iconBg: "#accbe1",
@@ -212,7 +212,7 @@ export const formations = [
 
 export const interets = [
     {
-        title: "Développement de jeux vidéos",
+        title: "Développement de jeux vidéo",
         icon: jeux,
         iconBg: "#D84D53",
         date: "2022 - Maintenant",
@@ -221,9 +221,9 @@ export const interets = [
             "Le grand quiz du million, un quiz de culture générale en 3D sur mobile.",
             "Death Run (En cours).",
             "Jeu de survie (En cours).",
-            "Poukemon Bros (Développé pour ma formation), ce jeu est un jeu de plateforme 2D où le but est de finir 4 niveaux avec checkpoint sans se faire avoir par différents monstre.",
+            "Pokemon Bros (Développé pour ma formation), ce jeu est un jeu de plateforme 2D où le but est de finir 4 niveaux avec checkpoint sans se faire avoir par différents monstres.",
         ],
-        presentation: "J'ai eu l'occasion d'apprendre à développer des jeux vidéos sur Unity lors de ma formation au cégep de la Pocatière au Canada, depuis je continue à développer des jeux vidéos sur mon temps libre :"
+        presentation: "J'ai eu l'occasion d'apprendre à développer des jeux vidéo sur Unity lors de ma formation au cégep de la Pocatière au Canada, depuis je continue à développer des jeux vidéo sur mon temps libre :"
     },
     {
         title: "Développement d'applications mobiles",

@@ -40,6 +40,7 @@ const Navbar = () => {
         ))}
         <div
           ref={colorRef}
+          hidden // jusqu'à ce que useLiquid la découpe
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 flex gap-1 bg-blue-500 p-1.5 text-white [&[hidden]]:hidden'
         >
