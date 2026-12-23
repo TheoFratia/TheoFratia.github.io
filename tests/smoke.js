@@ -5,7 +5,9 @@ import { preview } from "vite";
 import { projects } from "../src/constants/projects.js";
 import { getAge } from "../src/utils/age.js";
 
-const PAGES = [
+// Ici la 3D est calculée par le processeur : ces passages se font un par un,
+// avant les autres, dans une petite fenêtre
+const SCENES = [
   // La consigne n'apparaît qu'une fois l'avatar 3D chargé ; le texte de
   // l'étape suivante, qu'une fois l'avatar réellement tourné
   {
@@ -14,6 +16,11 @@ const PAGES = [
     key: "ArrowRight",
     textAfterKey: "mon parcours ainsi que mon profil",
   },
+  // Changer de texte pendant le chargement ne doit pas empêcher la 3D d'arriver
+  { path: "/", earlyKey: "ArrowRight", text: "Touchez-moi pour un salto" },
+];
+
+const PAGES = [
   { path: "/about", text: `${getAge()} ans` },
   { path: "/projects", text: `${projects.length} projets` },
   { path: "/projects?techno=Node.js", text: "avec Node.js" },
@@ -30,9 +37,9 @@ const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 
-const checkPage = async ({ path, text, key, textAfterKey }) => {
+const checkPage = async ({ path, text, key, textAfterKey, earlyKey }, viewport) => {
   const errors = [];
-  const page = await browser.newPage();
+  const page = await browser.newPage(viewport ? { viewport } : {});
   page.on("pageerror", (e) => errors.push(`exception : ${e.message}`));
   page.on("console", (m) => {
     // Une panne d'un service externe (polices...) ne doit pas bloquer
@@ -56,6 +63,10 @@ const checkPage = async ({ path, text, key, textAfterKey }) => {
         expected,
         { timeout: 60_000 }
       );
+    if (earlyKey) {
+      await page.waitForSelector(".home-card"); // la page écoute le clavier
+      await page.keyboard.press(earlyKey);
+    }
     await waitForText(text);
     if (key) {
       await page.keyboard.press(key);
@@ -70,15 +81,18 @@ const checkPage = async ({ path, text, key, textAfterKey }) => {
     errors.push(e.message);
   }
 
-  console.log(`${errors.length ? "✗" : "✓"} ${path}`);
+  const pressed = key ?? earlyKey;
+  console.log(`${errors.length ? "✗" : "✓"} ${path}${pressed ? ` (touche ${pressed}${earlyKey ? " pendant le chargement" : ""})` : ""}`);
   errors.forEach((e) => console.error(`    ${e}`));
   await page.close();
   return errors.length;
 };
 
-// Quelques pages à la fois, pour ne pas ralentir l'affichage de la 3D
-const queue = [...PAGES];
 const results = [];
+for (const scene of SCENES)
+  results.push(await checkPage(scene, { width: 640, height: 400 }));
+
+const queue = [...PAGES];
 const worker = async () => {
   while (queue.length) results.push(await checkPage(queue.shift()));
 };

@@ -98,6 +98,9 @@ export function Backdrop({ turn, stage }) {
     []
   );
 
+  // Même objet à chaque rendu : sinon la matière serait détruite et recréée
+  const skyArgs = useMemo(() => [{ ...skyShader, uniforms }], [uniforms]);
+
   useFrame(({ clock }, delta) => {
     if (!reduced) {
       drift.current += delta * 0.012;
@@ -121,7 +124,7 @@ export function Backdrop({ turn, stage }) {
       <mesh>
         <sphereGeometry args={[60, 48, 32]} />
         <shaderMaterial
-          args={[{ ...skyShader, uniforms }]}
+          args={skyArgs}
           side={BackSide}
           depthWrite={false}
         />

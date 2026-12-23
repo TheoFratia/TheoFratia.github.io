@@ -52,14 +52,6 @@ body:has(.card[data-color="green"]:hover) {
     @apply flex justify-center items-center px-4 py-4 max-w-5xl mx-auto absolute top-0 bg-transparent z-10 right-0 left-0;
   }
 
-  .footer {
-    @apply max-w-5xl mx-auto sm:px-16 pb-6 px-8 flex flex-col gap-7;
-  }
-
-  .footer-container {
-    @apply flex flex-wrap gap-7 items-center justify-between;
-  }
-
   .info-box {
     @apply mx-5 relative flex text-white flex-col gap-3 max-w-3xl w-full neo-brutalism-blue pt-6 pb-12 px-10;
   }
@@ -207,11 +199,6 @@ body:has(.card[data-color="green"]:hover) {
     0.65vmin 1vmin #d2e4ff, 1vmin 0.65vmin #d2e4ff;
 }
 
-/* Pastille de l'onglet actif */
-.nav-active {
-  transition: clip-path 500ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /* Pages À propos et Projets */
 .project-card {
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 300ms;
@@ -320,7 +307,7 @@ body:has(.card[data-color="green"]:hover) {
   view-transition-name: navbar;
 }
 
-/* Le menu reste en place : sa pastille continue de glisser par-dessus */
+/* Le menu reste en place : sa goutte de couleur continue de couler */
 ::view-transition-old(navbar) {
   display: none;
 }
@@ -431,6 +418,30 @@ body:has(.card[data-color="green"]:hover) {
   }
 }
 
+.contact-dialog {
+  width: min(34rem, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border-radius: 16px;
+  color: #1d2235;
+  box-shadow: 0 24px 70px rgb(13 24 54 / 35%);
+}
+
+.contact-dialog::backdrop {
+  background: rgb(13 24 54 / 55%);
+}
+
+.contact-dialog[open] {
+  animation: dialog-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
 .lightbox {
   width: 100vw;
   height: 100dvh;
@@ -511,7 +522,21 @@ body:has(.card[data-color="green"]:hover) {
     display: none;
   }
 
-  .home .home-text button {
+  .home .home-card .home-actions {
+    margin-top: 10px;
+  }
+
+  .home .home-card .home-actions > * {
+    margin-top: 0;
+    padding: 7px 14px;
+    font-size: 13px;
+  }
+
+  .home .home-card .home-actions > a {
+    padding-inline: 0;
+  }
+
+  .home .home-text .stage-tab {
     padding: 7px 11px;
     font-size: 12px;
   }
@@ -596,12 +621,12 @@ body:has(.card[data-color="green"]:hover) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-active,
   .project-card {
     transition: none;
   }
 
   .page-in,
+  .contact-dialog[open],
   .stage-text > *,
   .turn-hint,
   .turn-hint svg {

@@ -8,7 +8,6 @@ const STEP = 1 / 240; // pas fixe : même saut à 30, 60 ou 120 images/s
 
 const KINDS = {
   drop: { speed: 0, crouch: 0 }, // arrivée : simple chute
-  spin: { speed: 2.35, crouch: 0.17 },
   flip: { speed: 3, crouch: 0.24 },
 };
 
@@ -30,12 +29,9 @@ export const createBody = () => {
     onTakeOff: null,
     onLand: null,
   };
-  let queued = null;
-  let jumps = 0;
   let remainder = 0;
 
   const takeOff = (kind, height = body.height) => {
-    jumps += 1;
     body.windup = null;
     body.height = height;
     body.speed = KINDS[kind].speed;
@@ -51,17 +47,12 @@ export const createBody = () => {
   const land = () => {
     const impact = -body.speed;
     const { kind } = body;
-    jumps = 0;
     Object.assign(body, { height: 0, speed: 0, airborne: false, kind: null });
     body.crouchSpeed += impact * 0.95;
     body.dipSpeed += impact * 0.55;
     body.landings += 1;
     body.sinceLanding = 0;
     body.onLand?.(kind);
-    if (queued) {
-      body.windup = { kind: queued, time: 0 };
-      queued = null;
-    }
   };
 
   const advance = (dt) => {
@@ -84,12 +75,9 @@ export const createBody = () => {
     body.sinceLanding += dt;
   };
 
-  /** Demande un saut. En l'air, un seul rebond ; ensuite on attend le sol. */
+  /** Demande un saut ; sans effet s'il est déjà en l'air. */
   body.jump = (kind) => {
-    if (body.windup) return;
-    if (!body.airborne) body.windup = { kind, time: 0 };
-    else if (jumps < 2 && kind === "spin" && body.kind === "spin") takeOff(kind);
-    else queued = kind;
+    if (!body.windup && !body.airborne) body.windup = { kind, time: 0 };
   };
 
   body.drop = (height) => {

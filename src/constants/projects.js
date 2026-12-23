@@ -4,6 +4,9 @@
 // `images` : la n-ième entrée décrit src/assets/projects/<slug>/<n>.webp, la
 // première sert de couverture. `transparent` signale une image à fond
 // transparent, affichée en entier sur un dégradé ; les autres remplissent le cadre.
+//
+// `featured` : projet phare, mis en avant et doté de son image de partage
+// public/og/<slug>.jpg. `early` : l'un de mes premiers projets.
 export const CATEGORIES = ["Mobile", "Jeux", "Web"];
 
 // Utilisés sur tous les projets : ajoutés automatiquement à chacun
@@ -12,6 +15,7 @@ const COMMON_TECHNOLOGIES = ["Git", "GitHub"];
 export const projects = [
   {
     slug: "armada",
+    featured: true,
     name: "Armada",
     category: "Jeux",
     context: "Projet personnel, Fratus Studio",
@@ -82,6 +86,7 @@ export const projects = [
   },
   {
     slug: "myf1stream",
+    featured: true,
     name: "MyF1Stream",
     category: "Mobile",
     context: "Projet Ydays, Ynov Lyon",
@@ -95,7 +100,7 @@ export const projects = [
     ],
     facts: {
       "Mon rôle": "Chef de projet et développeur mobile",
-      "Équipe": "Mobile, web, back-end, design et DevOps",
+      "Équipe": "7 personnes : mobile, web, back-end, design et DevOps",
       "Plateformes": "iOS, Android et web",
       "Suivi": "Trello",
     },
@@ -139,6 +144,7 @@ export const projects = [
   },
   {
     slug: "smartcart",
+    featured: true,
     name: "SmartCart",
     category: "Mobile",
     context: "Projet de fin d'études, Ynov Lyon",
@@ -151,7 +157,7 @@ export const projects = [
       "Un questionnaire adapte les recettes à chacun : régime alimentaire, équipement de cuisine, niveau et nombre de portions. J'ai mené le projet du cadrage au déploiement, jusqu'à sa supervision en production.",
     ],
     facts: {
-      "Mon rôle": "Conception, développement, déploiement et maintenance",
+      "Mon rôle": "Chef de projet et seul développeur",
       "Plateformes": "iOS, Android et web",
       "Méthode": "Scrum, sprints de deux semaines",
       "Qualité": "80 % de couverture de tests minimum",
@@ -220,6 +226,7 @@ export const projects = [
   },
   {
     slug: "matvisio-omnes",
+    featured: true,
     name: "Matvisio Omnes",
     category: "Mobile",
     context: "En entreprise, chez DEM",
@@ -234,7 +241,7 @@ export const projects = [
     facts: {
       "Mon rôle": "Développeur mobile",
       "Entreprise": "DEM",
-      "Disponible sur": "Play Store",
+      "Disponible sur": "Play Store et App Store",
     },
     features: [
       "Programme sur mesure pour chaque salarié, établi après un bilan",
@@ -246,6 +253,7 @@ export const projects = [
     ],
     links: [
       { label: "Voir sur le Play Store", url: "https://play.google.com/store/apps/details?id=com.DEM.OMNES_APP" },
+      { label: "Voir sur l'App Store", url: "https://apps.apple.com/fr/app/matvisio-omnes/id6746923559" },
     ],
     images: [
       { caption: "Programme du jour, mascotte à personnaliser et minuteur", transparent: true },
@@ -256,6 +264,7 @@ export const projects = [
   },
   {
     slug: "matvisio-capta",
+    featured: true,
     name: "Matvisio Capta",
     category: "Mobile",
     context: "En entreprise, chez DEM",
@@ -278,9 +287,10 @@ export const projects = [
   },
   {
     slug: "voyago",
+    featured: true,
     name: "Voyago",
     category: "Web",
-    technologies: ["Flutter", "PHP", "Symfony"],
+    technologies: ["Flutter", "PHP", "Symfony", "Doctrine", "JWT"],
     summary: "Planifier ses voyages sans surprise de budget.",
     description:
       "Voyago est une application mobile et web qui permet de planifier sereinement ses voyages, en toute simplicité et sans surprise de budget. L'application Flutter s'appuie sur une API REST développée avec Symfony.",
@@ -419,6 +429,7 @@ export const projects = [
   },
   {
     slug: "todolist",
+    early: true,
     name: "ToDoList",
     category: "Mobile",
     context: "Projet personnel",
@@ -520,7 +531,7 @@ export const projects = [
     name: "Département de la Loire",
     category: "Web",
     context: "Stage au Département de la Loire",
-    technologies: ["HTML", "CSS", "JavaScript", "PHP", "Leaflet", "GitLab"],
+    technologies: ["HTML", "CSS", "JavaScript", "PHP", "PostgreSQL", "Leaflet", "GitLab"],
     summary: "Des cartes interactives alimentées par une base de données.",
     description:
       "Lors de mon stage au Département de la Loire, j'ai rendu dynamique une application de cartographie. Elle répertorie des lieux du département et affiche leurs informations. Ces cartes sont disponibles sur le site du Département.",
@@ -676,6 +687,7 @@ export const projects = [
   },
   {
     slug: "nombre-secret",
+    early: true,
     name: "Nombre Secret",
     category: "Jeux",
     technologies: ["MIT APP INVENTOR"],
@@ -695,6 +707,7 @@ export const projects = [
   },
   {
     slug: "message",
+    early: true,
     name: "Message",
     category: "Mobile",
     technologies: ["MIT APP INVENTOR"],

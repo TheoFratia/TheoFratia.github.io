@@ -9,6 +9,12 @@ import { transition, useAnimatedLinks } from "../utils/viewTransition";
 
 const LABELS = { Jeux: "Jeux vidéo" };
 
+const SECTIONS = [
+  { title: "Projets phares", includes: (p) => p.featured },
+  { title: "Autres projets", includes: (p) => !p.featured && !p.early },
+  { title: "Premiers projets", includes: (p) => p.early, small: true },
+];
+
 const ProjectCard = ({ project }) => {
   const images = getProjectImages(project);
   const carousel = useCarousel(images.length);
@@ -39,7 +45,7 @@ const ProjectCard = ({ project }) => {
         <p className='text-sm font-semibold text-blue-500'>
           {LABELS[project.category] ?? project.category}
         </p>
-        <h2 className='mt-1 font-poppins text-xl font-semibold'>{project.name}</h2>
+        <h3 className='mt-1 font-poppins text-xl font-semibold'>{project.name}</h3>
         <p className='mt-2 text-slate-500'>{project.summary}</p>
         <ul className='mt-4 flex flex-wrap gap-2'>
           {project.technologies.map((name) => (
@@ -124,10 +130,22 @@ const Projects = () => {
       </p>
 
       {visible.length ? (
-        <div className='mb-16 mt-4 grid gap-7 sm:grid-cols-2'>
-          {visible.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
-          ))}
+        <div className='mb-16'>
+          {SECTIONS.map(({ title, includes, small }) => {
+            const group = visible.filter(includes);
+            return (
+              group.length > 0 && (
+                <div key={title} className='mt-14 first:mt-6'>
+                  <h2 className='font-poppins text-2xl font-semibold'>{title}</h2>
+                  <div className={`mt-5 grid gap-7 sm:grid-cols-2 ${small ? "lg:grid-cols-3" : ""}`}>
+                    {group.map((project) => (
+                      <ProjectCard key={project.slug} project={project} />
+                    ))}
+                  </div>
+                </div>
+              )
+            );
+          })}
         </div>
       ) : (
         <p className='my-16'>

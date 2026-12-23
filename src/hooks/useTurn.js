@@ -20,9 +20,8 @@ const useTurn = (stageCount, areaRef) => {
     dragging: false,
     interacted: false,
     // Reliés par le personnage quand la 3D est prête
-    leap: null, // rotation pendant un saut : { from, to, speed, time, duration }
-    hold: false, // prend son élan : la rotation attend le décollage
-    onTurn: null,
+    spin: null, // tour en cours : { from, to, speed, time, duration }
+    onTurn: null, // renvoie vrai si le personnage tourne
     onTap: null,
   }).current;
   const [stage, setStage] = useState(0);
@@ -36,14 +35,18 @@ const useTurn = (stageCount, areaRef) => {
     setStage(mod(next, stageCount));
   };
 
+  // Le texte change quand le personnage a le dos tourné. Sans personnage (3D en
+  // chargement ou indisponible), il change tout de suite.
+  const turnToTarget = () => {
+    setHasTurned(true);
+    if (!turn.onTurn?.()) show(turn.target);
+  };
+
   const goBy = (steps) => {
     if (!steps) return;
     turn.interacted = true;
     turn.target = Math.round(turn.target) + steps;
-    setHasTurned(true);
-    // Sans personnage (3D en chargement ou indisponible), le texte suit seul
-    if (turn.onTurn) turn.onTurn();
-    else show(turn.target);
+    turnToTarget();
   };
 
   const goTo = (index) => {
@@ -55,21 +58,19 @@ const useTurn = (stageCount, areaRef) => {
   // Appelé à chaque image. Ressort amorti, identique à 30, 60 ou 120 Hz.
   const step = (delta) => {
     const dt = Math.min(delta, 0.1);
-    if (turn.leap) {
-      // Pendant un saut, la rotation occupe exactement le temps passé en l'air
-      const { from, to, speed, duration } = turn.leap;
-      turn.leap.time += dt;
-      const s = Math.min(turn.leap.time / duration, 1);
+    if (turn.spin) {
+      // Courbe d'Hermite : repart de la vitesse actuelle et finit à l'arrêt
+      const { from, to, speed, duration } = turn.spin;
+      turn.spin.time += dt;
+      const s = Math.min(turn.spin.time / duration, 1);
       const before = turn.value;
       turn.value =
         from * (2 * s ** 3 - 3 * s ** 2 + 1) +
         speed * duration * (s ** 3 - 2 * s ** 2 + s) +
         to * (3 * s ** 2 - 2 * s ** 3);
       turn.velocity = dt ? (turn.value - before) / dt : 0;
-      if (s === 1) turn.leap = null;
-    } else if (!turn.hold) {
-      spring(dt);
-    }
+      if (s === 1) turn.spin = null;
+    } else spring(dt);
 
     // Le texte change quand le personnage est de dos ; la marge évite les
     // allers-retours si l'on s'arrête pile au milieu
@@ -105,8 +106,7 @@ const useTurn = (stageCount, areaRef) => {
         lastTime: e.timeStamp,
         speed: 0,
       };
-      turn.leap = null;
-      turn.hold = false;
+      turn.spin = null;
       turn.target = turn.value;
       turn.dragging = true;
     };
@@ -140,8 +140,8 @@ const useTurn = (stageCount, areaRef) => {
       start = null;
       if (steps) {
         setHasTurned(true);
-        // Lâché tôt, il reste presque un tour à faire : autant le sauter
-        if (Math.abs(turn.target - turn.value) > 0.45) turn.onTurn?.();
+        // Lâché tôt, il reste presque un tour à faire : autant le lancer
+        if (Math.abs(turn.target - turn.value) > 0.45) turnToTarget();
       }
       if (isTap) turn.onTap?.(e);
     };

@@ -15,7 +15,6 @@ import {
     php,
     kotlin,
     flutter,
-    linkedin,
     nodejs,
     react,
 } from "../assets/icons";
@@ -111,49 +110,51 @@ export const skills = [
 export const experiences = [
     {
         title: "Développeur mobile",
-        company_name: "DEM",
+        company_name: "DEM, Lyon",
         icon: dem,
         iconBg: "#f3f3f3",
-        date: "avril 2024 – novembre 2026",
+        date: "avril 2024 – août 2026",
         points: [
-            "Développement d'une application mobile en C# sur Unity",
-            "Développement d'une application mobile en Kotlin",
+            "Développement de Matvisio Capta, une application d'analyse de posture en Kotlin, sans capteur ni connexion Internet",
+            "Développement de Matvisio Omnes, une application de bien-être au travail en C# sur Unity, disponible sur le Play Store et l'App Store",
+            "Participation aux revues de code, en relisant le code de l'équipe et en faisant relire le mien",
         ],
     },
     {
-        title: "Développeur Web",
-        company_name: "Département de la Loire",
-        icon: loire,
-        iconBg: "#b7e4c7",
-        date: "janvier 2022 – février 2026",
-        points: [
-            "Amélioration d'une application de cartographie en la rendant dynamique (possible de créer de nouvelles cartes uniquement en l'ajoutant dans la BDD)",
-            "Développement d'une application de sectorisation scolaire (possible de trouver le collège dont on dépend)",
-            "Développement d'un back office pour enregistrer de nouveau point dans une des cartes",
-            "Sectorisation scolaire : https://www.loire.fr/colleges",
-        ],
-    },
-    {
-        title: "Développeur Web/Gestion de projet",
-        company_name: "Fondation André-Côté",
+        title: "Développeur web et gestion de projet",
+        company_name: "Fondation André-Côté, Québec, Canada",
         icon: andreCote,
         iconBg: "#accbe1",
         date: "mars 2023 – mai 2023",
         points: [
-            "Ajout d'une bibliothèque virtuelle sur le site https://www.fondationandrecote.ca/ pour afficher les livres, jeux que la fondation propose.",
-            "Configuration, explication du fonctionnement des casques de réalité virtuelle aux bénévoles, installation de jeux, accompagnement de personnes dans en voyage en VR.",
-            "Correction de bug dans la mesure du possible sur le site https://defiveloandrecote.ca/",
+            "Ajout d'une bibliothèque virtuelle au site WordPress https://www.fondationandrecote.ca/ pour présenter les livres et les jeux proposés par la fondation",
+            "Configuration de casques de réalité virtuelle, formation des bénévoles et accompagnement de personnes pendant leurs voyages virtuels",
+            "Correction de bugs sur le site https://defiveloandrecote.ca/",
         ],
     },
     {
-        title: "Administrateur Réseau",
+        title: "Développeur web",
+        company_name: "Département de la Loire, Saint-Étienne",
+        icon: loire,
+        iconBg: "#b7e4c7",
+        date: "janvier 2022 – février 2022",
+        points: [
+            "Amélioration d'une application de cartographie, pour créer de nouvelles cartes depuis la base de données PostgreSQL, sans toucher au code",
+            "Développement d'une application qui indique le collège de secteur d'une adresse : https://www.loire.fr/colleges",
+            "Développement d'un back-office pour ajouter des lieux sur une carte",
+        ],
+    },
+    {
+        title: "Administrateur réseaux",
         company_name: "Meritor Industrial Products",
         icon: Meritor,
         iconBg: "#f09895",
         date: "mai 2021 – juin 2021",
         points: [
-            "j'ai principalement imagé des PC et installé ces PC aux employés de l'entreprise.",
-            "configuration des lecteurs réseaux, Outlook, le VPN, ShoreTel, l'imprimante et un accès avec un bureau à distance si l'ancien PC est un PC fixe pour que l'utilisateur puisse récupérer ses données (car on récupère l'ancien écran, le PC fixe n'est donc plus branché à aucun écran)",
+            "Renouvellement du parc informatique : préparation des nouveaux PC et installation chez les employés",
+            "Configuration de chaque poste : lecteurs réseau, Outlook, VPN, téléphonie ShoreTel et imprimantes",
+            "Accès à distance à l'ancien PC, pour que chacun récupère ses données",
+            "Utilisation d'Active Directory",
         ],
     },
 ];
@@ -254,19 +255,6 @@ export const interets = [
 
 
 
-
-export const socialLinks = [
-    {
-        name: 'GitHub',
-        iconUrl: github,
-        link: 'https://github.com/TheoFratia',
-    },
-    {
-        name: 'LinkedIn',
-        iconUrl: linkedin,
-        link: 'https://www.linkedin.com/in/theo-fratia-alternance/',
-    }
-];
 
 export const languages = [
     {

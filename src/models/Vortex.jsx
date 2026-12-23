@@ -50,6 +50,9 @@ export function Vortex({ loading }) {
     []
   );
 
+  // Même objet à chaque rendu : sinon la matière serait détruite et recréée
+  const args = useMemo(() => [{ ...shader, uniforms }], [uniforms]);
+
   useFrame(({ clock, size, viewport }, delta) => {
     uniforms.uTime.value = clock.elapsedTime;
     uniforms.uScale.value = size.height * viewport.dpr;
@@ -61,7 +64,7 @@ export function Vortex({ loading }) {
 
   return (
     <points ref={points} geometry={geometry} position-y={FLOOR} frustumCulled={false} renderOrder={3}>
-      <shaderMaterial args={[{ ...shader, uniforms }]} transparent depthWrite={false} />
+      <shaderMaterial args={args} transparent depthWrite={false} />
     </points>
   );
 }

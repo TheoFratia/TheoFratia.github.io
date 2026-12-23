@@ -17,10 +17,10 @@ test("un saut décolle, atterrit et revient au repos", () => {
   const events = [];
   body.onTakeOff = (kind) => events.push(`décolle ${kind}`);
   body.onLand = (kind) => events.push(`atterrit ${kind}`);
-  body.jump("spin");
+  body.jump("flip");
   const highest = run(body, 3);
-  assert.deepEqual(events, ["décolle spin", "atterrit spin"]);
-  assert.ok(highest > 0.3 && highest < 0.45, `hauteur ${highest}`);
+  assert.deepEqual(events, ["décolle flip", "atterrit flip"]);
+  assert.ok(highest > 0.5 && highest < 0.7, `hauteur ${highest}`);
   assert.equal(body.height, 0);
   assert.ok(Math.abs(body.crouch) < 0.001 && Math.abs(body.dip) < 0.001);
 });
@@ -44,15 +44,15 @@ test("la durée annoncée au décollage est la vraie durée en l'air", () => {
   assert.ok(Math.abs(expected - actual) < 0.02, `${expected} / ${actual}`);
 });
 
-test("des demandes en rafale ne font jamais plus d'un rebond en l'air", () => {
+test("des demandes en rafale ne donnent qu'un seul saut", () => {
   const body = createBody();
   let jumps = 0;
   body.onTakeOff = () => jumps++;
-  body.jump("spin");
-  run(body, 0.3);
-  for (let i = 0; i < 10; i++) body.jump("spin");
-  const highest = run(body, 5);
-  assert.equal(jumps, 3); // le saut, le rebond, puis la demande mise en attente
-  assert.ok(highest < 0.9, `hauteur ${highest}`);
+  for (let i = 0; i < 10; i++) {
+    body.jump("flip");
+    run(body, 0.05);
+  }
+  run(body, 3);
+  assert.equal(jumps, 1);
   assert.equal(body.airborne, false);
 });

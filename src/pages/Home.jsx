@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigationType } from "react-router-dom";
 
 import sakura from "../assets/sakura.mp3";
@@ -13,6 +13,8 @@ const HomeScene = lazy(loadHomeScene);
 const Home = () => {
   const audioRef = useRef(null);
   const areaRef = useRef();
+  const textRef = useRef();
+  const [textHeight, setTextHeight] = useState(0);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const [hasTapped, setHasTapped] = useState(false);
@@ -26,9 +28,24 @@ const Home = () => {
 
   useEffect(() => {
     if (showScene) return;
-    const timer = setTimeout(() => setShowScene(true), 500);
+    const timer = setTimeout(() => setShowScene(true), 650);
     return () => clearTimeout(timer);
   }, [showScene]);
+
+  // Sur téléphone, la caméra cadre le personnage au-dessus du texte. On garde
+  // la plus grande hauteur vue, pour ne pas bouger à chaque changement de texte.
+  useLayoutEffect(() => {
+    let width = 0;
+    const observer = new ResizeObserver(() => {
+      const area = areaRef.current.getBoundingClientRect();
+      const height = area.bottom - textRef.current.getBoundingClientRect().top;
+      const resized = area.width !== width;
+      width = area.width;
+      setTextHeight((highest) => (resized ? height : Math.max(highest, height)));
+    });
+    observer.observe(textRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!isPlayingMusic) return;
@@ -50,6 +67,7 @@ const Home = () => {
               turn={turn}
               step={step}
               stage={stage}
+              textHeight={textHeight}
               onReady={() => setIsReady(true)}
               onTrick={() => setHasTapped(true)}
             />
@@ -57,7 +75,7 @@ const Home = () => {
         </ErrorBoundary>
       )}
 
-      <div className='home-text absolute inset-x-4 bottom-16 z-10 flex flex-col gap-5 sm:inset-x-10 lg:inset-x-auto lg:bottom-auto lg:left-[6%] lg:top-1/2 lg:w-[42%] lg:max-w-xl lg:-translate-y-1/2'>
+      <div ref={textRef} className='home-text absolute inset-x-4 bottom-16 z-10 flex flex-col gap-5 sm:inset-x-10 lg:inset-x-auto lg:bottom-auto lg:left-[6%] lg:top-1/2 lg:w-[42%] lg:max-w-xl lg:-translate-y-1/2'>
         <HomeInfo stage={stage} direction={direction} />
         <TurnControls stage={stage} goBy={goBy} goTo={goTo} />
       </div>

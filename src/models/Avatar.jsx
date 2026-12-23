@@ -3,6 +3,7 @@ import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import {
   AnimationMixer,
   Box3,
+  Euler,
   LoopOnce,
   MathUtils,
   Quaternion,
@@ -15,6 +16,9 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import avatarUrl from "../assets/3d/avatar-anime.glb";
 import { prefersReducedMotion } from "../utils/motion";
+import { prepareRender } from "../utils/prepareRender";
+import { createBalance } from "./balance";
+import { DizzyStars } from "./DizzyStars";
 import {
   createReveal,
   particleMaterial,
@@ -27,6 +31,7 @@ export const FLOOR = -0.95;
 const HOVER = 0.2; // il se forme en l'air, puis tombe sur le socle
 const HIPS = 0.98; // centre de rotation du salto
 const TURN = Math.PI * 2;
+const OVERSHOOT = 0.07; // part de tour en trop : il ne s'arrête pas net
 const { clamp, damp, lerp, smoothstep } = MathUtils;
 
 // Geste joué une fois à l'arrivée sur chaque texte : [animation, début, fin]
@@ -53,6 +58,9 @@ const X = new Vector3();
 const Y = new Vector3();
 const Z = new Vector3();
 const world = new Quaternion();
+const yaw = new Quaternion();
+const tilt = new Euler();
+const UP = new Vector3(0, 1, 0);
 const point = new Vector3();
 const raycaster = new Raycaster();
 const pointer = new Vector2();
@@ -171,18 +179,18 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
   stageRef.current = stage;
 
   const rig = getRig(scene, animations);
+  const balance = useMemo(createBalance, []);
 
   const state = useRef({
     clock: 0,
     compiled: false,
     ready: false,
     greeted: null,
-    direction: 1,
     glance: 0, // secondes pendant lesquelles il regarde le texte
     idle: 0,
     pointerAge: Infinity,
     look: { yaw: 0, pitch: 0 },
-    pose: { swing: 0, spread: 0, elbow: 0, lean: 0, tuck: 0, twist: 0, smile: 0.2, mouth: 0 },
+    pose: { swing: 0, spread: 0, elbow: 0, lean: 0, tuck: 0, smile: 0.2, mouth: 0 },
   }).current;
 
   // Le curseur est suivi sur toute la page, y compris au-dessus du texte
@@ -202,7 +210,7 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
   // Invisible tant que la carte graphique n'a pas préparé ses matières
   useEffect(() => {
     let mounted = true;
-    gl.compileAsync(root.current, camera, world3d).then(() => {
+    prepareRender(gl, root.current, camera, world3d).then(() => {
       state.compiled = mounted;
     });
     return () => {
@@ -220,34 +228,38 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
     turn.value = turn.target - 0.45;
     if (reduced) turn.value = turn.target;
 
-    const orient = () => {
-      state.direction = Math.sign(turn.target - turn.value) || 1;
-    };
-    body.onTakeOff = (kind) => {
-      turn.hold = false;
-      if (kind !== "spin" || turn.dragging) return;
-      turn.leap = {
-        from: turn.value,
-        to: turn.target,
-        speed: turn.velocity,
-        time: 0,
-        duration: body.duration * 0.97,
-      };
-    };
     body.onLand = (kind) => {
       if (kind !== "flip") return;
       rig.actor.play("Stance");
       state.pose.smile = 1;
     };
     turn.onTurn = () => {
-      orient();
-      if (reduced || !state.ready) return;
-      if (!body.airborne) turn.velocity = 0;
-      turn.hold = true; // levé au décollage
-      body.jump("spin");
+      // Pas encore à l'écran : rien à faire tourner, le texte change aussitôt
+      if (state.clock === 0) {
+        turn.value = turn.target - (reduced ? 0 : 0.45);
+        turn.velocity = 0;
+        return false;
+      }
+      if (reduced || !state.ready) return true;
+      // Lancé d'un coup, il ralentit, dépasse un peu, puis se rattrape
+      const distance = turn.target - turn.value;
+      const direction = Math.sign(distance) || 1;
+      const duration = clamp(1.3 * Math.abs(distance) ** 0.6, 0.7, 2.6);
+      const kick = (1.7 * Math.abs(distance)) / duration;
+      const opposed = turn.velocity * direction < -0.2;
+      turn.spin = {
+        from: turn.value,
+        to: turn.target + OVERSHOOT * direction,
+        // S'il tournait déjà dans l'autre sens, il freine avant de repartir
+        speed: opposed ? turn.velocity : direction * Math.max(kick, Math.abs(turn.velocity)),
+        time: 0,
+        duration,
+      };
+      return true;
     };
     turn.onTap = ({ clientX, clientY }) => {
-      if (!state.ready || reduced || body.airborne || body.windup) return;
+      const busy = body.airborne || body.windup || Math.abs(turn.velocity) > 0.5;
+      if (!state.ready || reduced || busy) return;
       const { left, top, width, height } = gl.domElement.getBoundingClientRect();
       pointer.set(
         ((clientX - left) / width) * 2 - 1,
@@ -262,9 +274,8 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
       onTrick();
     };
     return () => {
-      body.onTakeOff = body.onLand = turn.onTurn = turn.onTap = null;
-      turn.leap = null;
-      turn.hold = false;
+      body.onLand = turn.onTurn = turn.onTap = null;
+      turn.spin = null;
     };
   }, [rig, body, turn, camera, gl]);
 
@@ -293,9 +304,13 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
   const chooseAnimation = () => {
     const { actor } = rig;
     const settled = !turn.dragging && Math.abs(turn.value - turn.target) < 0.12;
-    if (turn.dragging && Math.abs(turn.velocity) > 0.25) actor.play("Slip");
-    else if (body.airborne || body.windup) {
+    if (body.airborne || body.windup) {
       if (actor.current !== "Stance") actor.play("Neutral");
+    } else if (Math.abs(turn.velocity) > 0.3) {
+      if (!reduced && state.ready) actor.play("Slip");
+    } else if (balance.charge > 0) {
+      // Le tournis passe d'abord : le geste suivant attend
+      actor.play("Neutral");
     } else if (settled && state.ready && state.greeted !== turn.target) {
       state.greeted = turn.target;
       actor.play(STAGE_GESTURES[stageRef.current]);
@@ -311,17 +326,14 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
     const { pose } = state;
     const { windup, airborne, kind, airTime, duration } = body;
     const progress = airborne ? clamp(airTime / duration, 0, 1) : 0;
-    const flight = airborne && kind !== "drop" ? Math.sin(progress * Math.PI) : 0;
-    const flipping = (windup?.kind ?? kind) === "flip";
     const landing = !airborne && body.sinceLanding < 0.3;
     const talking = TALKS.includes(rig.actor.current) && rig.actor.since < 5;
-    const goal = { swing: 0, spread: 0, elbow: 0, lean: 0, tuck: 0, twist: 0, smile: 0.25, mouth: 0 };
+    const goal = { swing: 0, spread: 0, elbow: 0, lean: 0, tuck: 0, smile: 0.25, mouth: 0 };
 
     if (windup) {
-      // Élan : bras en arrière, buste penché, épaules armées pour la vrille
-      Object.assign(goal, { swing: 0.95, elbow: 0.35, lean: flipping ? 0.45 : 0.3, smile: 0.6 });
-      if (!flipping) goal.twist = -0.55 * state.direction;
-    } else if (airborne && flipping) {
+      // Élan : bras en arrière, buste penché
+      Object.assign(goal, { swing: 0.95, elbow: 0.35, lean: 0.45, smile: 0.6 });
+    } else if (airborne && kind === "flip") {
       const grouped = smoothstep(progress, 0.12, 0.4) * (1 - smoothstep(progress, 0.62, 0.88));
       Object.assign(goal, {
         swing: progress < 0.2 ? -2.4 : lerp(-0.7, -1.15, grouped),
@@ -331,26 +343,14 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
         smile: 1,
         mouth: 0.35,
       });
-    } else if (flight) {
-      // Bras ramenés pendant la vrille, comme un patineur, puis ouverts
-      const open = smoothstep(progress, 0.6, 0.95);
-      Object.assign(goal, {
-        swing: lerp(-0.75, -0.1, open),
-        elbow: lerp(1.5, 0.35, open),
-        spread: open * 0.75,
-        lean: 0.06,
-        tuck: flight * 0.17,
-        twist: 0.35 * state.direction * (1 - progress),
-        smile: 0.9,
-        mouth: 0.18,
-      });
-    } else if (landing) Object.assign(goal, { spread: 0.6, elbow: 0.4, lean: 0.16, smile: 0.9 });
+    } else if (balance.active) goal.smile = 0;
+    else if (landing) Object.assign(goal, { spread: 0.6, elbow: 0.4, lean: 0.16, smile: 0.9 });
     else if (talking)
       goal.mouth = Math.max(0, Math.sin(t * 11) * 0.5 + Math.sin(t * 17.3) * 0.4) * 0.5;
     else if (rig.actor.current === "Waving") goal.smile = 0.85;
 
     for (const key of Object.keys(goal)) {
-      const rate = { smile: 5, mouth: 22, tuck: 22, twist: 14 }[key] ?? 16;
+      const rate = { smile: 5, mouth: 22, tuck: 22 }[key] ?? 16;
       pose[key] = damp(pose[key], goal[key], rate, delta);
     }
     return progress;
@@ -376,7 +376,7 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
       pitch = Math.sin(beat * 7.3) * 0.12;
     }
     const facing =
-      Math.max(0, Math.cos(turn.value * TURN)) * (body.airborne || !state.ready ? 0 : 1);
+      Math.max(0, Math.cos(turn.value * TURN)) * (body.airborne || balance.active || !state.ready ? 0 : 1);
     look.yaw = damp(look.yaw, yaw * facing, 5, delta);
     look.pitch = damp(look.pitch, pitch * facing, 5, delta);
     // Les yeux arrivent avant la tête
@@ -394,9 +394,12 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
     const t = clock.elapsedTime;
     const { actor, reveal, sides, hips, spine, chest, neck, head, faces } = rig;
     const { pose, look } = state;
+    const stagger = balance.pose;
 
     step(delta);
     body.update(delta);
+    if (!reduced && state.ready)
+      balance.update(delta, turn.velocity, !body.airborne && !body.windup);
     arrive(delta);
     chooseAnimation();
     const progress = updatePose(delta, t);
@@ -411,9 +414,11 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
     const group = root.current;
     group.position.y = FLOOR - body.dip + body.height;
     state.wobble = damp(state.wobble ?? 0, tease(t), 10, delta);
-    group.rotation.y = state.wobble - turn.value * TURN;
-    // S'incline légèrement dans le sens de la rotation
-    group.rotation.z = clamp(turn.velocity * 0.03, -0.07, 0.07);
+    // Il tourne sur lui-même, et cette toupie penche de plus en plus
+    yaw.setFromAxisAngle(UP, state.wobble - turn.value * TURN);
+    group.quaternion
+      .setFromEuler(tilt.set(stagger.tiltX, 0, stagger.tiltZ))
+      .multiply(yaw);
     pivot.current.rotation.x =
       body.kind === "flip" ? -TURN * smoothstep(progress, 0.04, 0.96) : 0;
 
@@ -429,16 +434,21 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
     Z.set(0, 0, 1).applyQuaternion(world);
 
     const crouch = body.crouch;
-    const bends = Math.abs(crouch) > 1e-3 || pose.tuck > 1e-3;
+    const bends = Math.abs(crouch) > 1e-3 || pose.tuck > 1e-3 || balance.active;
     if (bends) {
-      for (const leg of sides) {
+      for (const [i, leg] of sides.entries()) {
+        const { lift, out } = stagger.feet[i];
         leg.goal.setFromMatrixPosition(leg.foot.matrixWorld);
         leg.foot.getWorldQuaternion(leg.footRotation);
         // En l'air les genoux remontent ; au sol les pieds ne bougent pas
-        leg.goal.addScaledVector(Y, pose.tuck).addScaledVector(Z, pose.tuck * 0.3);
+        leg.goal
+          .addScaledVector(Y, pose.tuck + lift)
+          .addScaledVector(Z, pose.tuck * 0.3)
+          .addScaledVector(X, out * leg.sign);
       }
-      hips.position.y -= clamp(crouch, -0.03, 0.4);
-      hips.position.z -= clamp(crouch, 0, 0.4) * 0.35;
+      hips.position.x += stagger.hipX;
+      hips.position.y -= clamp(crouch, -0.03, 0.4) + stagger.drop;
+      hips.position.z += stagger.hipZ - clamp(crouch, 0, 0.4) * 0.35;
       hips.updateWorldMatrix(false, true);
       for (const leg of sides) {
         point.copy(Z).addScaledVector(X, leg.sign * 0.25);
@@ -451,33 +461,45 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
       }
     }
 
-    rotateBone(spine, X, pose.lean + clamp(crouch, 0, 0.4) * 0.9);
-    rotateBone(spine, Y, pose.twist * 0.5);
-    rotateBone(chest, Y, pose.twist * 0.5 + look.yaw * 0.16);
-    for (const { arm, forearm, sign } of sides) {
-      rotateBone(arm, Z, pose.spread * sign);
-      rotateBone(arm, X, pose.swing);
-      rotateBone(forearm, X, -pose.elbow);
+    const { twist } = stagger;
+    rotateBone(spine, X, pose.lean + stagger.spineX + clamp(crouch, 0, 0.4) * 0.9);
+    rotateBone(spine, Z, stagger.spineZ);
+    rotateBone(spine, Y, twist * 0.5);
+    rotateBone(chest, Y, twist * 0.5 + look.yaw * 0.16);
+    for (const [i, { arm, forearm, sign }] of sides.entries()) {
+      const { spread, swing, elbow } = stagger.arms[i];
+      rotateBone(arm, Z, (pose.spread + spread) * sign);
+      rotateBone(arm, X, pose.swing + swing);
+      rotateBone(forearm, X, -pose.elbow - elbow);
     }
 
     // 4. Le regard, réparti entre le cou, la tête et les yeux
-    rotateBone(neck, Y, look.yaw * 0.3 - pose.twist * 0.4);
-    rotateBone(head, Y, look.yaw * 0.5 - pose.twist * 0.3);
-    rotateBone(head, X, look.pitch - pose.lean * 0.6);
-    for (const { eye } of sides)
-      rotateBone(eye, Y, clamp((look.eyes ?? 0) - look.yaw * 0.8, -0.35, 0.35));
+    rotateBone(neck, Y, look.yaw * 0.3 + twist * 0.3);
+    rotateBone(neck, Z, stagger.headZ * 0.4);
+    rotateBone(head, Y, look.yaw * 0.5 + stagger.headY + twist * 0.3);
+    rotateBone(head, X, look.pitch + stagger.headX - pose.lean * 0.6);
+    rotateBone(head, Z, stagger.headZ * 0.6);
+    for (const { eye, sign } of sides) {
+      // Pris de tournis, ses yeux roulent chacun de leur côté
+      const gaze = clamp((look.eyes ?? 0) - look.yaw * 0.8, -0.35, 0.35);
+      rotateBone(eye, Y, gaze + stagger.eyeY * sign);
+      rotateBone(eye, X, stagger.eyeX);
+    }
 
     for (const { morphTargetDictionary, morphTargetInfluences } of faces) {
       morphTargetInfluences[morphTargetDictionary.mouthSmile] = pose.smile;
-      morphTargetInfluences[morphTargetDictionary.mouthOpen] = pose.mouth;
+      morphTargetInfluences[morphTargetDictionary.mouthOpen] = Math.max(pose.mouth, stagger.mouth);
     }
   });
 
   return (
-    <group ref={root} position-y={FLOOR} visible={false}>
-      <group ref={pivot} position-y={HIPS}>
-        <primitive object={scene} position-y={-HIPS} dispose={null} />
+    <>
+      <group ref={root} position-y={FLOOR} visible={false}>
+        <group ref={pivot} position-y={HIPS}>
+          <primitive object={scene} position-y={-HIPS} dispose={null} />
+        </group>
       </group>
-    </group>
+      <DizzyStars balance={balance} head={rig.head} />
+    </>
   );
 }

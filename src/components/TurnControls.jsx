@@ -1,3 +1,4 @@
+import useLiquid from "../hooks/useLiquid";
 import { STAGES } from "./HomeInfo";
 
 const Chevron = ({ flip }) => (
@@ -9,32 +10,51 @@ const Chevron = ({ flip }) => (
 const arrowClass =
   "turn-arrow hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-blue-500 shadow-md transition hover:scale-110 active:scale-95";
 
+const tabClass =
+  "stage-tab whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold sm:px-4 sm:text-sm";
+
 // Montre les trois textes disponibles et permet d'y aller sans glisser
-export const TurnControls = ({ stage, goBy, goTo }) => (
-  <div className='flex items-center justify-between gap-2'>
-    <button type='button' className={arrowClass} onClick={() => goBy(-1)} aria-label='Texte précédent'>
-      <Chevron flip />
-    </button>
-    <div className='flex flex-1 justify-center gap-1 sm:gap-2'>
-      {STAGES.map((label, i) => (
-        <button
-          key={label}
-          type='button'
-          onClick={() => goTo(i)}
-          aria-current={i === stage}
-          className={`whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-300 sm:px-4 sm:text-sm ${
-            i === stage ? "bg-blue-500 text-white" : "bg-white text-black-500 shadow-md hover:text-blue-500"
-          }`}
+export const TurnControls = ({ stage, goBy, goTo }) => {
+  const { barRef, colorRef } = useLiquid(stage);
+
+  return (
+    <div className='flex items-center justify-center gap-2 sm:justify-between'>
+      <button type='button' className={arrowClass} onClick={() => goBy(-1)} aria-label='Texte précédent'>
+        <Chevron flip />
+      </button>
+      <div
+        ref={barRef}
+        className='relative flex gap-0.5 rounded-full bg-white p-1 text-black-500 shadow-md sm:gap-1'
+      >
+        {STAGES.map((label, i) => (
+          <button
+            key={label}
+            type='button'
+            onClick={() => goTo(i)}
+            aria-current={i === stage}
+            className={`${tabClass} transition-colors hover:text-blue-500`}
+          >
+            {label}
+          </button>
+        ))}
+        <div
+          ref={colorRef}
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 flex gap-0.5 bg-blue-500 p-1 text-white sm:gap-1 [&[hidden]]:hidden'
         >
-          {label}
-        </button>
-      ))}
+          {STAGES.map((label) => (
+            <span key={label} className={tabClass}>
+              {label}
+            </span>
+          ))}
+        </div>
+      </div>
+      <button type='button' className={arrowClass} onClick={() => goBy(1)} aria-label='Texte suivant'>
+        <Chevron />
+      </button>
     </div>
-    <button type='button' className={arrowClass} onClick={() => goBy(1)} aria-label='Texte suivant'>
-      <Chevron />
-    </button>
-  </div>
-);
+  );
+};
 
 const Hint = ({ text, children }) => (
   <p className='turn-hint flex items-center gap-3 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm font-semibold text-black-500 shadow-lg'>

@@ -4,6 +4,7 @@ import {
   VerticalTimelineElement,
 } from "react-vertical-timeline-component";
 
+import { ContactButton, CvLink } from "../components/Contact";
 import SkillGraph from "../components/SkillGraph";
 import { techUrl } from "../components/TechLink";
 import { experiences, skills, formations, interets, languages } from "../constants";
@@ -98,10 +99,14 @@ const About = () => {
           mobile.
         </p>
         <p>
-          Je suis actuellement à la recherche d'une nouvelle aventure
-          professionnelle pour mettre en pratique et approfondir mes
-          compétences en développement mobile.
+          Après plus de 2 ans chez DEM à développer des applications en Kotlin
+          et en C# avec Unity, je recherche un emploi de développeur mobile à
+          Lyon.
         </p>
+      </div>
+      <div className='mt-7 flex flex-wrap gap-3'>
+        <ContactButton />
+        <CvLink />
       </div>
 
       <div className='mt-16'>

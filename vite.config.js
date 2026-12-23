@@ -2,25 +2,27 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-import { projects } from './src/constants/projects.js'
+import { headTags, robots, sitemap } from './scripts/seo.js'
+import { ROUTES } from './src/constants/pages.js'
 
-// Routes de src/App.jsx : GitHub Pages a besoin d'un fichier pour chacune,
-// sinon un accès direct ou une actualisation renvoie une erreur 404
-const ROUTES = [
-  'about',
-  'projects',
-  ...projects.map(({ slug }) => `projects/${slug}`),
-]
-
+// GitHub Pages a besoin d'un fichier pour chaque route de src/App.jsx, sinon un
+// accès direct ou une actualisation renvoie une erreur 404. Chacun porte aussi
+// son titre et son aperçu, que les réseaux sociaux lisent sans JavaScript.
 const routePages = () => ({
   name: 'route-pages',
-  apply: 'build',
+  transformIndexHtml: (html) => html.replace(/<title>.*<\/title>/, () => headTags('/')),
   closeBundle() {
-    const page = readFileSync('dist/index.html', 'utf8').replace(HOME_ONLY, '')
-    for (const route of ROUTES) {
-      mkdirSync(`dist/${route}`, { recursive: true })
-      writeFileSync(`dist/${route}/index.html`, page)
+    const home = readFileSync('dist/index.html', 'utf8')
+    const pageFor = (path) =>
+      home.replace(HOME_ONLY, '').replace(headTags('/'), () => headTags(path))
+    for (const route of ROUTES.filter((path) => path !== '/')) {
+      mkdirSync(`dist${route}`, { recursive: true })
+      writeFileSync(`dist${route}/index.html`, pageFor(route))
     }
+    // Servie par GitHub Pages pour toute adresse inconnue
+    writeFileSync('dist/404.html', pageFor('/404'))
+    writeFileSync('dist/sitemap.xml', sitemap())
+    writeFileSync('dist/robots.txt', robots())
   },
 })
 

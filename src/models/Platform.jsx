@@ -79,6 +79,8 @@ export function Platform({ turn, body }) {
   const shadowMesh = useRef();
   const wave = useRef();
   const waveUniforms = useMemo(() => ({ uAge: { value: 10 } }), []);
+  // Même objet à chaque rendu : sinon la matière serait détruite et recréée
+  const waveArgs = useMemo(() => [{ ...waveShader, uniforms: waveUniforms }], [waveUniforms]);
   const arrows = useRef();
   const arrowMaterial = useRef();
   const shadow = useMemo(shadowTexture, []);
@@ -112,7 +114,7 @@ export function Platform({ turn, body }) {
       <mesh ref={wave} rotation-x={-Math.PI / 2} position-y={-0.1} visible={false} renderOrder={1}>
         <planeGeometry args={[5.6, 5.6]} />
         <shaderMaterial
-          args={[{ ...waveShader, uniforms: waveUniforms }]}
+          args={waveArgs}
           blending={AdditiveBlending}
           side={DoubleSide}
           transparent
