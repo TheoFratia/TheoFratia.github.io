@@ -6,13 +6,86 @@
 // transparent, affichée en entier sur un dégradé ; les autres remplissent le cadre.
 export const CATEGORIES = ["Mobile", "Jeux", "Web"];
 
+// Utilisés sur tous les projets : ajoutés automatiquement à chacun
+const COMMON_TECHNOLOGIES = ["Git", "GitHub"];
+
 export const projects = [
+  {
+    slug: "armada",
+    name: "Armada",
+    category: "Jeux",
+    context: "Projet personnel, Fratus Studio",
+    technologies: ["C#", "Unity", "Unity Gaming Services", "Netcode for GameObjects", "AdMob"],
+    summary: "Partez seul, finissez avec une armée.",
+    description:
+      "Armada est un jeu d'arcade 3D pour iOS et Android où l'on bâtit une armée. On court avec son commandant, on transforme ses pièces en usines, puis on lance une armée toujours plus grande sur les bases ennemies.",
+    more: [
+      "Une bataille dure de 2 à 5 minutes et se joue avec un seul pouce : un joystick pour bouger, et le commandant vise et tire tout seul. Les ennemis vaincus lâchent des pièces, qui servent à construire des hangars et des QG pour former des troupes.",
+      "Je développe ce jeu seul, de la conception au serveur. Il fonctionne sans connexion et propose aussi des parties en ligne, avec des amis ou contre d'autres joueurs.",
+    ],
+    facts: {
+      "Mon rôle": "Développeur solo",
+      "Statut": "Bientôt sur iOS et Android",
+      "Moteur": "Unity 6",
+      "Langues": "6, dont le français et l'anglais",
+    },
+    video: { youtube: "YfYXQLg3-CI", title: "Bande-annonce d'Armada" },
+    features: [
+      "Campagne aux niveaux générés à l'infini, avec un boss tous les 10 niveaux",
+      "Opération du jour : un même défi quotidien pour tous les joueurs",
+      "Survie contre des vagues sans fin, seul ou à deux en ligne",
+      "2 contre 2 en ligne, avec des adversaires choisis selon leur niveau",
+      "12 types de troupes, des fusiliers aux chars et aux hélicoptères",
+      "3 décors, avec leurs événements météo : tropical, désert et arctique",
+      "Amis, groupes, 5 classements, tenues et emotes",
+    ],
+    sections: [
+      {
+        title: "Architecture technique",
+        items: [
+          "Parties en ligne avec Netcode et Relay : un joueur sert d'hôte, sans serveur de jeu à louer, et des bots comblent les places vides",
+          "Comptes, sauvegarde en ligne et classements avec Unity Gaming Services",
+          "Serveur en C# qui vérifie chaque achat, chaque récompense et chaque score, pour limiter la triche",
+          "Actions conservées sur le téléphone hors connexion, puis envoyées dès que possible",
+          "Catalogues de la boutique modifiables à distance, sans mettre à jour l'application",
+        ],
+      },
+      {
+        title: "Le défi : des dizaines d'unités à l'écran",
+        items: [
+          "Balles, effets et nombres de dégâts recyclés au lieu d'être recréés",
+          "Recherche de cible allégée pour les troupes et les ennemis",
+          "Scènes chargées pendant les transitions, et rendu stable à 30 images par seconde",
+        ],
+      },
+      {
+        title: "Des niveaux générés à l'infini",
+        items: [
+          "Chaque niveau est généré à partir de son numéro : il n'y a pas de dernier niveau, et le niveau 12 est le même pour tous",
+          "Le prix des bâtiments est calculé pour que chaque niveau reste gagnable",
+        ],
+      },
+    ],
+    learned: [
+      "Conception d'un jeu complet : gameplay, économie, interface et son",
+      "Développement d'un mode multijoueur en temps réel",
+      "Optimisation d'un jeu 3D pour les téléphones",
+      "Intégration de publicités et d'achats intégrés",
+    ],
+    images: [
+      { caption: "Armada, bâtis ton armée" },
+      { caption: "D'un commandant seul à l'assaut d'une forteresse", transparent: true },
+      { caption: "Accueil, carte des niveaux et ordres de mission", transparent: true },
+      { caption: "Opération du jour, survie et 2 contre 2 en ligne", transparent: true },
+      { caption: "Boutique, tenues du commandant et roue des emotes", transparent: true },
+    ],
+  },
   {
     slug: "myf1stream",
     name: "MyF1Stream",
     category: "Mobile",
     context: "Projet Ydays, Ynov Lyon",
-    technologies: ["React-Native", "React", "NestJS", "Rust", "Redis", "TimescaleDB", "PostgreSQL"],
+    technologies: ["React-Native", "React", "Node.js", "NestJS", "Rust", "Redpanda", "Redis", "TimescaleDB", "PostgreSQL"],
     summary: "Suivre les courses de Formule 1 comme un ingénieur de piste.",
     description:
       "MyF1Stream est une application mobile et un site web qui permettent de suivre les courses de Formule 1 en temps réel et en replay, comme un ingénieur de piste, avec toutes les données de la Formule 1.",
@@ -24,7 +97,7 @@ export const projects = [
       "Mon rôle": "Chef de projet et développeur mobile",
       "Équipe": "Mobile, web, back-end, design et DevOps",
       "Plateformes": "iOS, Android et web",
-      "Suivi": "Trello et GitHub",
+      "Suivi": "Trello",
     },
     features: [
       "Position des voitures sur la carte du circuit, en direct ou en replay",
@@ -69,7 +142,7 @@ export const projects = [
     name: "SmartCart",
     category: "Mobile",
     context: "Projet de fin d'études, Ynov Lyon",
-    technologies: ["Flutter", "Python", "Django", "PostgreSQL", "Mistral AI", "GitHub Actions", "Fastlane", "Grafana", "Prometheus"],
+    technologies: ["Flutter", "Android Studio", "Python", "Django", "PostgreSQL", "Mistral AI", "GitHub Actions", "Fastlane", "Grafana", "Prometheus"],
     summary: "Des recettes créées par IA, transformées en panier à retirer en magasin.",
     description:
       "SmartCart est une application mobile et web qui transforme des recettes en panier de courses, à retirer directement en magasin. Elle met aussi en avant les petits commerces, en leur offrant une solution de vente digitale à bas coût.",
@@ -173,7 +246,6 @@ export const projects = [
     ],
     links: [
       { label: "Voir sur le Play Store", url: "https://play.google.com/store/apps/details?id=com.DEM.OMNES_APP" },
-      { label: "Voir le site", url: "https://matvisio-omnes.com/fr/" },
     ],
     images: [
       { caption: "Programme du jour, mascotte à personnaliser et minuteur", transparent: true },
@@ -202,14 +274,13 @@ export const projects = [
       "Mise en évidence des contraintes articulaires",
       "Utilisable sur smartphone et sur tablette",
     ],
-    links: [{ label: "Voir le site", url: "https://matvisio-capta.dem-soft.com/fr/" }],
     images: [{ caption: "Logo de Matvisio", transparent: true }],
   },
   {
     slug: "voyago",
     name: "Voyago",
     category: "Web",
-    technologies: ["Flutter", "PHP", "Symfony", "GitHub"],
+    technologies: ["Flutter", "PHP", "Symfony"],
     summary: "Planifier ses voyages sans surprise de budget.",
     description:
       "Voyago est une application mobile et web qui permet de planifier sereinement ses voyages, en toute simplicité et sans surprise de budget. L'application Flutter s'appuie sur une API REST développée avec Symfony.",
@@ -449,7 +520,7 @@ export const projects = [
     name: "Département de la Loire",
     category: "Web",
     context: "Stage au Département de la Loire",
-    technologies: ["HTML", "CSS", "JavaScript", "PHP", "Git"],
+    technologies: ["HTML", "CSS", "JavaScript", "PHP", "Leaflet", "GitLab"],
     summary: "Des cartes interactives alimentées par une base de données.",
     description:
       "Lors de mon stage au Département de la Loire, j'ai rendu dynamique une application de cartographie. Elle répertorie des lieux du département et affiche leurs informations. Ces cartes sont disponibles sur le site du Département.",
@@ -487,7 +558,7 @@ export const projects = [
     name: "Collèges de la Loire",
     category: "Web",
     context: "Stage au Département de la Loire",
-    technologies: ["HTML", "CSS", "JavaScript", "PHP", "Git"],
+    technologies: ["HTML", "CSS", "JavaScript", "PHP", "Leaflet", "GitLab"],
     summary: "Trouver son collège de secteur à partir de son adresse.",
     description:
       "Lors de mon stage au Département de la Loire, j'ai créé une carte alimentée par une base de données. Elle permet de visualiser les collèges du département et de trouver son collège de rattachement selon son lieu de résidence.",
@@ -522,7 +593,7 @@ export const projects = [
     name: "Déploiement d'une API IoT",
     category: "Web",
     context: "Travaux pratiques, 2025",
-    technologies: ["Node.js", "JavaScript", "Terraform", "Ansible", "GitHub", "Git"],
+    technologies: ["Node.js", "JavaScript", "Express", "Terraform", "Ansible", "GitHub Actions", "Google Cloud", "Prometheus", "Grafana"],
     summary: "Une API Node.js déployée automatiquement dans le cloud.",
     description:
       "Ce projet met en place un pipeline CI/CD qui déploie une API Node.js sur Google Cloud Platform. À chaque push, l'infrastructure est créée, l'API installée, puis supervisée.",
@@ -551,7 +622,7 @@ export const projects = [
     name: "Utilisation de Git",
     category: "Web",
     context: "BTS SIO, première année",
-    technologies: ["HTML", "CSS", "Git"],
+    technologies: ["HTML", "CSS", "Bootstrap", "GitLab"],
     summary: "Un site qui explique Git, créé avec Git.",
     description:
       "Réalisé durant ma première année de BTS SIO, ce site explique comment utiliser Git et GitLab. Il a lui-même été créé avec Git, pour apprendre à le prendre en main et à gérer les différentes versions du code.",
@@ -576,7 +647,7 @@ export const projects = [
     name: "GSB visites",
     category: "Mobile",
     context: "BTS SIO, deuxième année",
-    technologies: ["Java", "Android Studio", "XML", "PHP", "Symfony", "GitHub"],
+    technologies: ["Java", "Android Studio", "XML", "PHP", "Symfony", "Retrofit"],
     summary: "Les comptes rendus de visite des praticiens, sur mobile.",
     description:
       "Réalisée durant ma deuxième année de BTS SIO, cette application centralise les comptes rendus de visite de l'entreprise GSB, en suivant un cahier des charges. Pour aider à remplir les rapports, elle fournit les coordonnées des praticiens et des informations détaillées.",
@@ -642,7 +713,10 @@ export const projects = [
     ],
     images: [{ caption: "Menu principal de l'application", transparent: true }],
   },
-];
+].map((project) => ({
+  ...project,
+  technologies: [...project.technologies, ...COMMON_TECHNOLOGIES],
+}));
 
 export const findProject = (slug) => projects.find((p) => p.slug === slug);
 

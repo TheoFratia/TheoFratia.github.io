@@ -2,6 +2,7 @@ import { Link, useParams } from "react-router-dom";
 
 import Gallery from "../components/Gallery";
 import TechLink from "../components/TechLink";
+import ProjectVideo from "../components/ProjectVideo";
 import { findProject, projects } from "../constants/projects";
 import { getProjectImages } from "../utils/projectImages";
 
@@ -82,7 +83,9 @@ const ProjectDetail = () => {
           )}
         </div>
 
-        <aside className='space-y-8'>
+        {/* Sur téléphone, la vidéo passe avant le texte */}
+        <aside className={`space-y-8 ${project.video ? "max-md:order-first" : ""}`}>
+          {project.video && <ProjectVideo slug={slug} {...project.video} />}
           {project.facts && (
             <dl className='space-y-4 rounded-2xl bg-white p-6 shadow-md ring-1 ring-slate-200/70'>
               {Object.entries(project.facts).map(([label, value]) => (

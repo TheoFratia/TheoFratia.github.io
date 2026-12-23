@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { CATEGORIES, projects, projectsUsing } from "../src/constants/projects.js";
@@ -33,6 +33,11 @@ test("chaque image est décrite, avec la bonne transparence", () => {
       assert.equal(isTransparent(`${dir}/${i + 1}.webp`), transparent, `${slug} ${i + 1}`);
     });
   }
+});
+
+test("chaque vidéo a son image d'aperçu", () => {
+  for (const { slug, video } of projects)
+    if (video) assert.ok(existsSync(`src/assets/videos/${slug}.webp`), slug);
 });
 
 test("chaque compétence renvoie vers au moins un projet", () => {

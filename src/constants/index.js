@@ -216,6 +216,7 @@ export const interets = [
         iconBg: "#D84D53",
         date: "2022 - Maintenant",
         points: [
+            "Armada, un jeu d'arcade 3D où l'on bâtit une armée, sur iOS et Android (En cours).",
             "Le grand quiz du million, un quiz de culture générale en 3D sur mobile.",
             "Death Run (En cours).",
             "Jeu de survie (En cours).",

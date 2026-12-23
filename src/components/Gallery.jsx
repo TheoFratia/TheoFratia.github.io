@@ -24,7 +24,7 @@ const Gallery = ({ images, name }) => {
         images={images}
         label={`Images du projet ${name}`}
         dots={false}
-        className='aspect-[4/3] rounded-2xl shadow-md ring-1 ring-slate-200/70 sm:aspect-[16/9]'
+        className='aspect-[16/9] rounded-2xl shadow-md ring-1 ring-slate-200/70'
         renderSlide={(image) => (
           <button
             type='button'
