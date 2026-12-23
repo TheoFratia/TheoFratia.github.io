@@ -23,7 +23,7 @@ export const TurnControls = ({ stage, goBy, goTo }) => (
           onClick={() => goTo(i)}
           aria-current={i === stage}
           className={`whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-300 sm:px-4 sm:text-sm ${
-            i === stage ? "bg-blue-500 text-white" : "bg-white/70 text-black-500 hover:bg-white"
+            i === stage ? "bg-blue-500 text-white" : "bg-white text-black-500 shadow-md hover:text-blue-500"
           }`}
         >
           {label}

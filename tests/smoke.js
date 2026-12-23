@@ -2,6 +2,7 @@
 import { chromium } from "playwright";
 import { preview } from "vite";
 
+import { projects } from "../src/constants/projects.js";
 import { getAge } from "../src/utils/age.js";
 
 const PAGES = [
@@ -14,7 +15,12 @@ const PAGES = [
     textAfterKey: "mon parcours ainsi que mon profil",
   },
   { path: "/about", text: `${getAge()} ans` },
-  { path: "/projects", text: "" },
+  { path: "/projects", text: `${projects.length} projets` },
+  { path: "/projects?techno=Node.js", text: "avec Node.js" },
+  ...projects.map(({ slug, description }) => ({
+    path: `/projects/${slug}`,
+    text: description,
+  })),
 ];
 
 // "mpa" : comme GitHub Pages, renvoie une 404 si la page n'a pas de fichier
@@ -66,10 +72,17 @@ const checkPage = async ({ path, text, key, textAfterKey }) => {
 
   console.log(`${errors.length ? "✗" : "✓"} ${path}`);
   errors.forEach((e) => console.error(`    ${e}`));
+  await page.close();
   return errors.length;
 };
 
-const results = await Promise.all(PAGES.map(checkPage));
+// Quelques pages à la fois, pour ne pas ralentir l'affichage de la 3D
+const queue = [...PAGES];
+const results = [];
+const worker = async () => {
+  while (queue.length) results.push(await checkPage(queue.shift()));
+};
+await Promise.all(Array.from({ length: 4 }, worker));
 await browser.close();
 server.httpServer.close();
 process.exit(results.some(Boolean) ? 1 : 0);

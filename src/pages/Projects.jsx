@@ -1,101 +1,132 @@
-import { useState } from "react";
-import { projects } from "../constants";
+import { Link, useSearchParams } from "react-router-dom";
 
-const Projects = () => {
-  const [activeFilter, setActiveFilter] = useState("All");
-  const [isHovered, setIsHovered] = useState(false);
+import Carousel, { ProjectImage } from "../components/Carousel";
+import { CATEGORIES, projects } from "../constants/projects";
+import useCarousel from "../hooks/useCarousel";
+import { getProjectImages } from "../utils/projectImages";
 
-  const toggleFilter = (category) => {
-    setActiveFilter(category);
-  };
+const LABELS = { Jeux: "Jeux vidéo" };
 
-  const isFilterActive = (category) => activeFilter === category;
-
-  const filteredProjects = projects.filter((project) => {
-    if (activeFilter === "All") {
-      return true; // Afficher tous les projets si "All" est actif
-    } else {
-      return project.category === activeFilter;
-    }
-  });
+const ProjectCard = ({ project }) => {
+  const images = getProjectImages(project);
+  const carousel = useCarousel(images.length);
+  const url = `/projects/${project.slug}`;
 
   return (
-    <section className="max-container">
-      <h1 className="head-text">
-        Mes{" "}
-        <span className="blue-gradient_text drop-shadow font-semibold">
-          Projets
-        </span>
-      </h1>
+    <article className='project-card group flex flex-col overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-slate-200/70'>
+      <Carousel
+        carousel={carousel}
+        images={images}
+        label={`Images du projet ${project.name}`}
+        className='aspect-[16/9]'
+        renderSlide={(image) => (
+          // Même destination que le lien du dessous : ignoré au clavier
+          <Link to={url} tabIndex={-1} aria-hidden='true' draggable={false} className='block h-full'>
+            <ProjectImage image={image} zoom />
+          </Link>
+        )}
+      />
+      <Link to={url} className='flex flex-1 flex-col p-6 focus-visible:-outline-offset-4'>
+        <p className='text-sm font-semibold text-blue-500'>
+          {LABELS[project.category] ?? project.category}
+        </p>
+        <h2 className='mt-1 font-poppins text-xl font-semibold'>{project.name}</h2>
+        <p className='mt-2 text-slate-500'>{project.summary}</p>
+        <ul className='mt-4 flex flex-wrap gap-2'>
+          {project.technologies.map((name) => (
+            <li key={name} className='rounded-full bg-blue-50 px-3 py-1 text-sm text-blue-700'>
+              {name}
+            </li>
+          ))}
+        </ul>
+        <p className='mt-auto pt-5 font-semibold text-blue-500'>
+          Voir le projet{" "}
+          <span className='inline-block transition-transform duration-300 group-hover:translate-x-1.5' aria-hidden='true'>
+            →
+          </span>
+        </p>
+      </Link>
+    </article>
+  );
+};
 
-      <p className="text-slate-500 mt-2 leading-relaxed">
-        Lors de mes différentes formations ou bien durant mon temps libre, j'ai eu l'occasion de réaliser plusieurs projets. Vous pouvez retrouver ci-dessous une liste de mes différents projets dans tous les domaines du développement.
+const Projects = () => {
+  // Les filtres vivent dans l'adresse : ils survivent au retour en arrière
+  const [params, setParams] = useSearchParams();
+  const category = params.get("categorie");
+  const technology = params.get("techno");
+
+  const visible = projects.filter(
+    (p) =>
+      (!category || p.category === category) &&
+      (!technology || p.technologies.includes(technology))
+  );
+
+  const setFilter = (name, value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    setParams(next, { replace: true });
+  };
+
+  return (
+    <section className='max-container'>
+      <h1 className='head-text'>
+        Mes{" "}
+        <span className='blue-gradient_text drop-shadow font-semibold'>Projets</span>
+      </h1>
+      <p className='mt-2 max-w-2xl leading-relaxed text-slate-500'>
+        Des projets réalisés en entreprise, pendant mes formations ou sur mon
+        temps libre. Cliquez sur un projet pour en voir le détail.
       </p>
 
-      <div className="flex gap-4 mt-6">
-        <button
-          className={`filter-btn ${isFilterActive("All") ? "active-filter" : ""}`}
-          onClick={() => toggleFilter("All")}
-        >
-          All
-        </button>
-        <button
-          className={`filter-btn ${isFilterActive("Mobile") ? "active-filter" : ""}`}
-          onClick={() => toggleFilter("Mobile")}
-        >
-          Mobile
-        </button>
-        <button
-          className={`filter-btn ${isFilterActive("Jeux") ? "active-filter" : ""}`}
-          onClick={() => toggleFilter("Jeux")}
-        >
-          Jeux Vidéo
-        </button>
-        <button
-          className={`filter-btn ${isFilterActive("Web") ? "active-filter" : ""}`}
-          onClick={() => toggleFilter("Web")}
-        >
-          Web
-        </button>
+      <div className='mt-8 flex flex-wrap items-center gap-2'>
+        {[null, ...CATEGORIES].map((name) => (
+          <button
+            key={name ?? "tous"}
+            type='button'
+            aria-pressed={category === name}
+            onClick={() => setFilter("categorie", name)}
+            className={`rounded-full px-5 py-2 font-semibold transition-colors duration-300 ${
+              category === name
+                ? "bg-blue-500 text-white"
+                : "bg-white text-black-500 ring-1 ring-slate-200 hover:text-blue-500"
+            }`}
+          >
+            {name ? LABELS[name] ?? name : "Tous"}
+          </button>
+        ))}
+        {technology && (
+          <button
+            type='button'
+            onClick={() => setFilter("techno", null)}
+            className='flex items-center gap-2 rounded-full bg-black-500 px-5 py-2 font-semibold text-white'
+            aria-label={`Retirer le filtre ${technology}`}
+          >
+            {technology} <span aria-hidden='true'>✕</span>
+          </button>
+        )}
       </div>
 
-      <div className="flex flex-wrap my-20 gap-5">
-        {filteredProjects.map((project) => (
-          <a href={project.link} target="_blank" rel="noopener noreferrer" key={project.name}>
-            <div className={` w-full  rounded-lg px-3 py-3 ${isHovered ? 'hover-effect' : ''}`}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}>
-              <div className="flex flex-row">
-                <img
-                  src={project.iconUrl}
-                  alt="project image"
-                  className="w-25 max-w-[25%] h-full object-contain rounded-lg max-h-[300px]"
-                />
-                <div className="ml-5">
-                  <h4 className="text-2xl font-poppins font-semibold">
-                    {project.name}
-                  </h4>
-                  <p className="mt-2 text-slate-500">{project.description}</p>
-                  <div className="mt-5 flex items-center gap-2 font-poppins">
-                    {project.technologies && project.technologies.length > 0 ? (
-                    project.technologies.map((technology) => (
-                      <p
-                        key={technology}
-                        className="text-slate-500 bg-[#5FC2BA] rounded-full px-2 py-1 text-sm"
-                      >
-                        {technology}
-                      </p>
-                    ))
-                    ) : (
-                      <p className="text-slate-500 bg-[#5FC2BA] rounded-full px-2 py-1 text-sm">Aucune technologie spécifiée</p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </a>
-        ))}
-      </div>
+      <p className='mt-6 text-slate-500' aria-live='polite'>
+        {visible.length} projet{visible.length > 1 ? "s" : ""}
+        {technology && ` avec ${technology}`}
+      </p>
+
+      {visible.length ? (
+        <div key={`${category}-${technology}`} className='mb-16 mt-4 grid gap-7 sm:grid-cols-2'>
+          {visible.map((project) => (
+            <ProjectCard key={project.slug} project={project} />
+          ))}
+        </div>
+      ) : (
+        <p className='my-16'>
+          Aucun projet ne correspond à ces filtres.{" "}
+          <button type='button' className='font-semibold text-blue-500 underline' onClick={() => setParams({}, { replace: true })}>
+            Voir tous les projets
+          </button>
+        </p>
+      )}
     </section>
   );
 };

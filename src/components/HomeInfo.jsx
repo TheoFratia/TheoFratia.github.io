@@ -31,7 +31,7 @@ const HomeInfo = ({ stage, direction }) => (
             Je m'appelle <span className='font-semibold'>Théo Fratia</span> 👋
           </h1>
           <p className='mt-3 sm:text-lg'>
-            J'ai {getAge()} ans et je suis diplomé d'un Mastère Expert en
+            J'ai {getAge()} ans et je suis diplômé d'un Mastère Expert en
             Développement Mobile & IoT
           </p>
           <p className='mt-3 font-bold sm:text-lg'>

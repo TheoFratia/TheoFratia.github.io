@@ -9,7 +9,7 @@
     "deploy": "gh-pages -d dist",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "test": "node --test tests/age.test.js",
+    "test": "node --test tests/age.test.js tests/projects.test.js",
     "test:smoke": "node tests/smoke.js",
     "preview": "vite preview"
   },

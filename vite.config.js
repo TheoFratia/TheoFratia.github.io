@@ -2,9 +2,15 @@ import { copyFileSync, mkdirSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+import { projects } from './src/constants/projects.js'
+
 // Routes de src/App.jsx : GitHub Pages a besoin d'un fichier pour chacune,
 // sinon un accès direct ou une actualisation renvoie une erreur 404
-const ROUTES = ['about', 'projects']
+const ROUTES = [
+  'about',
+  'projects',
+  ...projects.map(({ slug }) => `projects/${slug}`),
+]
 
 const routePages = () => ({
   name: 'route-pages',

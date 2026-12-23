@@ -1,12 +1,13 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { useNavigationType } from "react-router-dom";
 import { MathUtils } from "three";
 
 import sakura from "../assets/sakura.mp3";
 import { HomeInfo, Loader, TurnControls, TurnHint } from "../components";
 import { soundoff, soundon } from "../assets/icons";
 import useTurn from "../hooks/useTurn";
-import { Avatar, Clouds, Platform, Sky } from "../models";
+import { Avatar, Backdrop, Platform, TechObjects } from "../models";
 import { STAGES } from "../components/HomeInfo";
 
 // Mêmes seuils que les règles « Page d'accueil » de index.css
@@ -66,10 +67,19 @@ const Home = () => {
   const areaRef = useRef();
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [isReady, setIsReady] = useState(false);
+  // Préparer la 3D bloque un instant la page : en arrivant d'un autre onglet,
+  // on laisse d'abord la barre de navigation finir son animation
+  const [showScene, setShowScene] = useState(useNavigationType() !== "PUSH");
   const { turn, step, stage, direction, hasTurned, goBy, goTo } = useTurn(
     STAGES.length,
     areaRef
   );
+
+  useEffect(() => {
+    if (showScene) return;
+    const timer = setTimeout(() => setShowScene(true), 500);
+    return () => clearTimeout(timer);
+  }, [showScene]);
 
   useEffect(() => {
     if (!isPlayingMusic) return;
@@ -83,7 +93,7 @@ const Home = () => {
 
   return (
     <section ref={areaRef} className='home relative w-full overflow-hidden'>
-      <Canvas
+      {showScene && <Canvas
         className='!absolute inset-0'
         dpr={[1, 2]}
         camera={{ fov: 45, near: 0.1, far: 1000, position: [0, 0.45, 3.3] }}
@@ -95,12 +105,12 @@ const Home = () => {
           {/* Contre-jour : détache la silhouette du ciel */}
           <directionalLight position={[-3, 3, -4]} intensity={2.5} color='#cfe6ff' />
 
-          <Sky turn={turn} stage={stage} />
-          <Clouds />
+          <Backdrop turn={turn} stage={stage} />
+          <TechObjects turn={turn} />
           <Platform turn={turn} />
           <Avatar turn={turn} step={step} stage={stage} onReady={() => setIsReady(true)} />
         </Suspense>
-      </Canvas>
+      </Canvas>}
 
       <div className='home-text absolute inset-x-4 bottom-16 z-10 flex flex-col gap-5 sm:inset-x-10 lg:inset-x-auto lg:bottom-auto lg:left-[6%] lg:top-1/2 lg:w-[42%] lg:max-w-xl lg:-translate-y-1/2'>
         <HomeInfo stage={stage} direction={direction} />
