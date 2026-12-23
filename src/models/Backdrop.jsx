@@ -43,7 +43,7 @@ const CLOUD_SHAPES = [
 
 const cloudGeometry = (puffs) =>
   mergeGeometries(
-    puffs.map(([x, y, z, r]) => new SphereGeometry(r, 22, 16).translate(x, y, z))
+    puffs.map(([x, y, z, r]) => new SphereGeometry(r, 18, 12).translate(x, y, z))
   );
 
 // Nombre pseudo-aléatoire stable, pour un décor identique à chaque visite
@@ -154,7 +154,7 @@ export function Backdrop({ turn, stage }) {
           args={[undefined, undefined, 210]}
           frustumCulled={false}
         >
-          <sphereGeometry args={[1, 18, 12]} />
+          <sphereGeometry args={[1, 14, 10]} />
           <meshStandardMaterial color={CLOUD_COLOR} roughness={1} toneMapped={false} />
         </instancedMesh>
       </group>

@@ -2,21 +2,26 @@ import { Link } from "react-router-dom";
 
 import { arrow } from "../assets/icons";
 import { getAge } from "../utils/age";
+import { useAnimatedLinks } from "../utils/viewTransition";
 
 export const STAGES = ["Qui suis-je ?", "Mon parcours", "Mes projets"];
 
-const LinkCard = ({ text, to, label }) => (
-  <>
-    <p className='font-medium text-lg sm:text-2xl sm:leading-snug'>{text}</p>
-    <Link
-      to={to}
-      className='neo-brutalism-white mt-6 inline-flex items-center gap-3 rounded-lg py-3 px-6 font-semibold text-blue-500'
-    >
-      {label}
-      <img src={arrow} alt='' className='w-4 h-4 object-contain' />
-    </Link>
-  </>
-);
+const LinkCard = ({ text, to, label }) => {
+  const { toTab } = useAnimatedLinks();
+  return (
+    <>
+      <p className='font-medium text-lg sm:text-2xl sm:leading-snug'>{text}</p>
+      <Link
+        to={to}
+        onClick={toTab(to)}
+        className='neo-brutalism-white mt-6 inline-flex items-center gap-3 rounded-lg py-3 px-6 font-semibold text-blue-500'
+      >
+        {label}
+        <img src={arrow} alt='' className='w-4 h-4 object-contain' />
+      </Link>
+    </>
+  );
+};
 
 const HomeInfo = ({ stage, direction }) => (
   <div

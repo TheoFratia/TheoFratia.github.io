@@ -3,17 +3,26 @@ import { Link, useSearchParams } from "react-router-dom";
 import Carousel, { ProjectImage } from "../components/Carousel";
 import { CATEGORIES, projects } from "../constants/projects";
 import useCarousel from "../hooks/useCarousel";
+import useTilt from "../hooks/useTilt";
 import { getProjectImages } from "../utils/projectImages";
+import { transition, useAnimatedLinks } from "../utils/viewTransition";
 
 const LABELS = { Jeux: "Jeux vidéo" };
 
 const ProjectCard = ({ project }) => {
   const images = getProjectImages(project);
   const carousel = useCarousel(images.length);
+  const tilt = useTilt();
   const url = `/projects/${project.slug}`;
+  const open = useAnimatedLinks().toProject(project.slug);
 
   return (
-    <article className='project-card group flex flex-col overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-slate-200/70'>
+    <article
+      ref={tilt}
+      data-slug={project.slug}
+      style={{ "--card": `card-${project.slug}` }}
+      className='tilt group flex flex-col overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-slate-200/70'
+    >
       <Carousel
         carousel={carousel}
         images={images}
@@ -21,12 +30,12 @@ const ProjectCard = ({ project }) => {
         className='aspect-[16/9]'
         renderSlide={(image) => (
           // Même destination que le lien du dessous : ignoré au clavier
-          <Link to={url} tabIndex={-1} aria-hidden='true' draggable={false} className='block h-full'>
+          <Link to={url} onClick={open} tabIndex={-1} aria-hidden='true' draggable={false} className='block h-full'>
             <ProjectImage image={image} zoom />
           </Link>
         )}
       />
-      <Link to={url} className='flex flex-1 flex-col p-6 focus-visible:-outline-offset-4'>
+      <Link to={url} onClick={open} className='flex flex-1 flex-col p-6 focus-visible:-outline-offset-4'>
         <p className='text-sm font-semibold text-blue-500'>
           {LABELS[project.category] ?? project.category}
         </p>
@@ -66,7 +75,8 @@ const Projects = () => {
     const next = new URLSearchParams(params);
     if (value) next.set(name, value);
     else next.delete(name);
-    setParams(next, { replace: true });
+    // Les cartes restantes glissent vers leur nouvelle place
+    transition("filter", () => setParams(next, { replace: true }));
   };
 
   return (
@@ -114,7 +124,7 @@ const Projects = () => {
       </p>
 
       {visible.length ? (
-        <div key={`${category}-${technology}`} className='mb-16 mt-4 grid gap-7 sm:grid-cols-2'>
+        <div className='mb-16 mt-4 grid gap-7 sm:grid-cols-2'>
           {visible.map((project) => (
             <ProjectCard key={project.slug} project={project} />
           ))}

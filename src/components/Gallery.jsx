@@ -24,6 +24,7 @@ const Gallery = ({ images, name }) => {
         images={images}
         label={`Images du projet ${name}`}
         dots={false}
+        style={{ viewTransitionName: "project-cover" }}
         className='aspect-[16/9] rounded-2xl shadow-md ring-1 ring-slate-200/70'
         renderSlide={(image) => (
           <button

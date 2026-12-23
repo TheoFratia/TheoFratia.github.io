@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&family=Work+Sans:wght@100;200;300;400;500;600;700;800;900&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -234,6 +232,192 @@ body:has(.card[data-color="green"]:hover) {
 
 .carousel-track::-webkit-scrollbar {
   display: none;
+}
+
+/* Carte inclinée vers le curseur : angles et lumière viennent de useTilt */
+.tilt {
+  position: relative;
+  transform: perspective(1100px) translateY(calc(var(--lift, 0) * -5px))
+    rotateX(calc(var(--y, 0) * -1deg)) rotateY(calc(var(--x, 0) * 1deg));
+  /* L'ombre part à l'opposé du curseur, comme sous une vraie lampe */
+  box-shadow: calc(var(--x, 0) * -2px) calc(4px + var(--lift, 0) * 12px + var(--y, 0) * -1px)
+    calc(12px + var(--lift, 0) * 26px) rgb(43 119 231 / calc(12% + var(--lift, 0) * 12%));
+}
+
+.tilt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--lift, 0);
+  background: radial-gradient(
+    circle at var(--light-x, 50%) var(--light-y, 50%),
+    rgb(255 255 255 / 34%),
+    rgb(0 198 255 / 7%) 38%,
+    transparent 62%
+  );
+}
+
+/* L'image bouge plus que la carte : les téléphones semblent flotter devant */
+.tilt .cover-image {
+  transform: translate(calc(var(--x, 0) * 1.6px), calc(var(--y, 0) * 1.6px))
+    scale(calc(1 + var(--lift, 0) * 0.06));
+}
+
+.skill-graph {
+  background: linear-gradient(160deg, #8fc0ff, #cfe8ff 70%);
+  touch-action: pan-y;
+}
+
+/* La frise se remplit au fil du défilement, sans JavaScript */
+.timeline-light {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .timeline {
+      view-timeline: --timeline block;
+      isolation: isolate;
+    }
+
+    .timeline .vertical-timeline::before {
+      z-index: -2;
+    }
+
+    .timeline-light {
+      display: block;
+      position: absolute;
+      z-index: -1;
+      inset: 0 auto 0 calc(2.5% + 18px);
+      width: 4px;
+      border-radius: 4px;
+      background: linear-gradient(#00c6ff, #2b77e7);
+      transform-origin: top;
+      animation: timeline-fill linear both;
+      animation-timeline: --timeline;
+      /* La pointe reste à 60 % de la hauteur de l'écran */
+      animation-range: entry-crossing calc(0% + 40vh) entry-crossing calc(100% + 40vh);
+    }
+
+    @media (min-width: 1170px) {
+      .timeline-light {
+        left: calc(50% - 2px);
+      }
+    }
+  }
+}
+
+@keyframes timeline-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Transitions entre pages (API View Transitions, voir viewTransition.js) */
+.header nav {
+  view-transition-name: navbar;
+}
+
+/* Le menu reste en place : sa pastille continue de glisser par-dessus */
+::view-transition-old(navbar) {
+  display: none;
+}
+
+::view-transition-new(navbar) {
+  animation: none;
+}
+
+::view-transition-group(navbar) {
+  z-index: 2;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-transition] .page-in {
+  animation: none;
+}
+
+[data-transition="forward"] {
+  --slide: 60px;
+}
+
+[data-transition="back"] {
+  --slide: -60px;
+}
+
+:is([data-transition="forward"], [data-transition="back"])::view-transition-old(root) {
+  animation: 180ms ease-in both slide-out;
+}
+
+:is([data-transition="forward"], [data-transition="back"])::view-transition-new(root) {
+  animation: 380ms 100ms cubic-bezier(0.22, 1, 0.36, 1) both slide-in;
+}
+
+@keyframes slide-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--slide, 0px) * -1));
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--slide, 0px));
+  }
+}
+
+/* L'image d'une carte devient celle de la page du projet, et inversement */
+::view-transition-group(project-cover) {
+  z-index: 1;
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.3, 1.25, 0.4, 1);
+}
+
+::view-transition-old(project-cover),
+::view-transition-new(project-cover) {
+  height: 100%;
+  overflow: hidden;
+  object-fit: cover;
+  border-radius: 16px;
+}
+
+/* Filtres : chaque carte est suivie individuellement pendant le changement */
+[data-transition="filter"] .tilt {
+  view-transition-name: var(--card);
+}
+
+[data-transition="filter"]::view-transition-group(*) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+[data-transition="filter"]::view-transition-old(*):only-child {
+  animation: 220ms ease-in both card-out;
+}
+
+[data-transition="filter"]::view-transition-new(*):only-child {
+  animation: 420ms 120ms cubic-bezier(0.3, 1.3, 0.4, 1) both card-in;
+}
+
+@keyframes card-out {
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
 }
 
 .page-in {

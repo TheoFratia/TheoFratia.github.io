@@ -1,8 +1,8 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { CanvasTexture, DoubleSide, MathUtils, Shape, Vector2 } from "three";
+import { AdditiveBlending, CanvasTexture, DoubleSide, MathUtils, Shape, Vector2 } from "three";
 
-const FLOOR = -0.95;
+import { FLOOR } from "./Avatar";
 
 const shadowTexture = () => {
   const canvas = document.createElement("canvas");
@@ -51,7 +51,34 @@ const arrowShape = (from, to) => {
   return shape;
 };
 
-export function Platform({ turn }) {
+const waveShader = {
+  vertexShader: `
+    varying vec2 vPoint;
+    void main() {
+      vPoint = position.xy;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  // Anneau qui s'élargit en s'amincissant à chaque réception
+  fragmentShader: `
+    uniform float uAge;
+    varying vec2 vPoint;
+    void main() {
+      float t = clamp(uAge / 0.75, 0.0, 1.0);
+      float radius = mix(0.8, 2.7, 1.0 - pow(1.0 - t, 3.0));
+      float d = length(vPoint);
+      float width = mix(0.16, 0.03, t);
+      float ring = smoothstep(width, 0.0, abs(d - radius));
+      float trail = smoothstep(radius - 0.7, radius, d) * step(d, radius) * 0.35;
+      gl_FragColor = vec4(vec3(0.75, 0.95, 1.0), (ring + trail) * (1.0 - t));
+      if (gl_FragColor.a < 0.005) discard;
+    }`,
+};
+
+export function Platform({ turn, body }) {
+  const root = useRef();
+  const shadowMesh = useRef();
+  const wave = useRef();
+  const waveUniforms = useMemo(() => ({ uAge: { value: 10 } }), []);
   const arrows = useRef();
   const arrowMaterial = useRef();
   const shadow = useMemo(shadowTexture, []);
@@ -61,6 +88,13 @@ export function Platform({ turn }) {
   );
 
   useFrame(({ clock }, delta) => {
+    root.current.position.y = FLOOR - body.dip;
+    // Plus il est haut, plus son ombre est large et pâle
+    shadowMesh.current.scale.setScalar(1 + body.height * 0.5);
+    shadowMesh.current.material.opacity = 1 / (1 + body.height * 3);
+    waveUniforms.uAge.value = body.sinceLanding;
+    wave.current.visible = body.sinceLanding < 0.75;
+
     arrows.current.rotation.z = -turn.value * Math.PI * 2;
     // Les flèches attirent l'œil tant que personne n'a tourné le personnage
     const opacity = turn.interacted
@@ -72,10 +106,20 @@ export function Platform({ turn }) {
   });
 
   return (
-    <group position={[0, FLOOR, 0]}>
+    <group ref={root} position-y={FLOOR}>
       <Disc radius={0.86} thickness={0.08} color='#ffffff' y={0} />
       <Disc radius={0.92} thickness={0.12} color='#2b77e7' y={-0.07} />
-      <mesh rotation-x={-Math.PI / 2} position-y={0.003} renderOrder={1}>
+      <mesh ref={wave} rotation-x={-Math.PI / 2} position-y={-0.1} visible={false} renderOrder={1}>
+        <planeGeometry args={[5.6, 5.6]} />
+        <shaderMaterial
+          args={[{ ...waveShader, uniforms: waveUniforms }]}
+          blending={AdditiveBlending}
+          side={DoubleSide}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh ref={shadowMesh} rotation-x={-Math.PI / 2} position-y={0.003} renderOrder={1}>
         <planeGeometry args={[1.05, 1.05]} />
         <meshBasicMaterial map={shadow} transparent depthWrite={false} />
       </mesh>

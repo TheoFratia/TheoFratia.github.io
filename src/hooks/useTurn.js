@@ -4,6 +4,8 @@ const mod = (n, m) => ((n % m) + m) % m;
 
 // Part de tour à partir de laquelle on passe au texte suivant au relâchement
 const COMMIT_THRESHOLD = 0.18;
+// En dessous de ce déplacement (en pixels), un appui est un clic
+const TAP_DISTANCE = 8;
 
 /**
  * Rotation du personnage : 1 tour complet = 1 étape.
@@ -17,17 +19,31 @@ const useTurn = (stageCount, areaRef) => {
     target: 0,
     dragging: false,
     interacted: false,
+    // Reliés par le personnage quand la 3D est prête
+    leap: null, // rotation pendant un saut : { from, to, speed, time, duration }
+    hold: false, // prend son élan : la rotation attend le décollage
+    onTurn: null,
+    onTap: null,
   }).current;
   const [stage, setStage] = useState(0);
   const [hasTurned, setHasTurned] = useState(false);
   const [direction, setDirection] = useState(1);
   const shownStep = useRef(0);
 
+  const show = (next) => {
+    setDirection(next > shownStep.current ? 1 : -1);
+    shownStep.current = next;
+    setStage(mod(next, stageCount));
+  };
+
   const goBy = (steps) => {
     if (!steps) return;
     turn.interacted = true;
     turn.target = Math.round(turn.target) + steps;
     setHasTurned(true);
+    // Sans personnage (3D en chargement ou indisponible), le texte suit seul
+    if (turn.onTurn) turn.onTurn();
+    else show(turn.target);
   };
 
   const goTo = (index) => {
@@ -39,21 +55,35 @@ const useTurn = (stageCount, areaRef) => {
   // Appelé à chaque image. Ressort amorti, identique à 30, 60 ou 120 Hz.
   const step = (delta) => {
     const dt = Math.min(delta, 0.1);
+    if (turn.leap) {
+      // Pendant un saut, la rotation occupe exactement le temps passé en l'air
+      const { from, to, speed, duration } = turn.leap;
+      turn.leap.time += dt;
+      const s = Math.min(turn.leap.time / duration, 1);
+      const before = turn.value;
+      turn.value =
+        from * (2 * s ** 3 - 3 * s ** 2 + 1) +
+        speed * duration * (s ** 3 - 2 * s ** 2 + s) +
+        to * (3 * s ** 2 - 2 * s ** 3);
+      turn.velocity = dt ? (turn.value - before) / dt : 0;
+      if (s === 1) turn.leap = null;
+    } else if (!turn.hold) {
+      spring(dt);
+    }
+
+    // Le texte change quand le personnage est de dos ; la marge évite les
+    // allers-retours si l'on s'arrête pile au milieu
+    if (Math.abs(turn.value - shownStep.current) > 0.55)
+      show(Math.round(turn.value));
+  };
+
+  const spring = (dt) => {
     const stiffness = turn.dragging ? 20 : 5;
     const offset = turn.value - turn.target;
     const j = (turn.velocity + offset * stiffness) * dt;
     const decay = Math.exp(-stiffness * dt);
     turn.value = turn.target + (offset + j) * decay;
     turn.velocity = (turn.velocity - j * stiffness) * decay;
-
-    // Le texte change quand le personnage est de dos ; la marge évite les
-    // allers-retours si l'on s'arrête pile au milieu
-    if (Math.abs(turn.value - shownStep.current) > 0.55) {
-      const next = Math.round(turn.value);
-      setDirection(next > shownStep.current ? 1 : -1);
-      shownStep.current = next;
-      setStage(mod(next, stageCount));
-    }
   };
 
   useEffect(() => {
@@ -66,6 +96,8 @@ const useTurn = (stageCount, areaRef) => {
       start = {
         id: e.pointerId,
         x: e.clientX,
+        y: e.clientY,
+        time: e.timeStamp,
         step: Math.round(turn.target),
         origin: turn.value,
         perTurn: Math.min(area.clientWidth * 0.8, 560),
@@ -73,14 +105,16 @@ const useTurn = (stageCount, areaRef) => {
         lastTime: e.timeStamp,
         speed: 0,
       };
+      turn.leap = null;
+      turn.hold = false;
       turn.target = turn.value;
       turn.dragging = true;
-      turn.interacted = true;
     };
 
     const onMove = (e) => {
       if (e.pointerId !== start?.id) return;
       turn.target = start.origin - (e.clientX - start.x) / start.perTurn;
+      if (Math.abs(e.clientX - start.x) > TAP_DISTANCE) turn.interacted = true;
       const elapsed = Math.max(e.timeStamp - start.lastTime, 1) / 1000;
       const speed = -(e.clientX - start.lastX) / start.perTurn / elapsed;
       start.speed += (speed - start.speed) * 0.4;
@@ -99,8 +133,17 @@ const useTurn = (stageCount, areaRef) => {
         Math.sign(moved) * Math.floor(Math.abs(moved) + 1 - COMMIT_THRESHOLD);
       turn.target = start.step + steps;
       turn.dragging = false;
+      const isTap =
+        e.type === "pointerup" &&
+        e.timeStamp - start.time < 350 &&
+        Math.hypot(e.clientX - start.x, e.clientY - start.y) < TAP_DISTANCE;
       start = null;
-      if (steps) setHasTurned(true);
+      if (steps) {
+        setHasTurned(true);
+        // Lâché tôt, il reste presque un tour à faire : autant le sauter
+        if (Math.abs(turn.target - turn.value) > 0.45) turn.onTurn?.();
+      }
+      if (isTap) turn.onTap?.(e);
     };
 
     const onKey = (e) => {

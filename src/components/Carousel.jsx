@@ -8,7 +8,7 @@ export const ProjectImage = ({ image, alt = "", zoom, small }) => (
       loading='lazy'
       draggable={false}
       className={`h-full w-full ${image.transparent ? "object-contain drop-shadow-lg" : "object-cover object-top"} ${
-        zoom ? "transition-transform duration-500 ease-out group-hover:scale-105" : ""
+        zoom ? "cover-image" : ""
       }`}
     />
   </span>
@@ -30,8 +30,8 @@ export const Arrow = ({ delta, onClick, className = "" }) => (
 );
 
 // `renderSlide` reçoit chaque image et renvoie son contenu (lien, bouton...)
-const Carousel = ({ carousel, images, label, renderSlide, dots = true, className = "" }) => (
-  <div role='group' aria-roledescription='carrousel' aria-label={label} className={`relative overflow-hidden ${className}`}>
+const Carousel = ({ carousel, images, label, renderSlide, dots = true, className = "", style }) => (
+  <div role='group' aria-roledescription='carrousel' aria-label={label} data-cover className={`relative overflow-hidden ${className}`} style={style}>
     <div {...carousel.trackProps} className='carousel-track flex h-full snap-x snap-mandatory overflow-x-auto'>
       {images.map((image, i) => (
         <div key={image.url} className='h-full w-full shrink-0 snap-center snap-always overflow-hidden' inert={i === carousel.index ? undefined : ""}>

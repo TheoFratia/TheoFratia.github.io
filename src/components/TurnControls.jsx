@@ -36,11 +36,23 @@ export const TurnControls = ({ stage, goBy, goTo }) => (
   </div>
 );
 
-export const TurnHint = () => (
+const Hint = ({ text, children }) => (
   <p className='turn-hint flex items-center gap-3 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm font-semibold text-black-500 shadow-lg'>
     <svg viewBox='0 0 24 24' className='h-5 w-5 text-blue-500' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-      <path d='M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18' />
+      {children}
     </svg>
-    Faites-moi tourner pour lire la suite
+    {text}
   </p>
+);
+
+export const TurnHint = () => (
+  <Hint text='Faites-moi tourner pour lire la suite'>
+    <path d='M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18' />
+  </Hint>
+);
+
+export const TapHint = () => (
+  <Hint text='Touchez-moi pour un salto'>
+    <path d='M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5' />
+  </Hint>
 );

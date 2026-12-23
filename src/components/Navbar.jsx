@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 
+import { loadHomeScene } from "../utils/loadHomeScene";
+import { useAnimatedLinks } from "../utils/viewTransition";
+
 const TABS = [
   { to: "/", label: "Accueil" },
   { to: "/about", label: "À propos" },
@@ -17,6 +20,7 @@ const tabClass =
  */
 const Navbar = () => {
   const { pathname } = useLocation();
+  const { toTab } = useAnimatedLinks();
   const navRef = useRef();
   const [clip, setClip] = useState(null);
 
@@ -49,6 +53,9 @@ const Navbar = () => {
             key={to}
             to={to}
             end={to === "/"}
+            onClick={toTab(to)}
+            // La 3D commence à se charger dès que le curseur approche
+            onPointerEnter={to === "/" ? loadHomeScene : undefined}
             className={`${tabClass} transition-colors hover:text-blue-500`}
           >
             {label}

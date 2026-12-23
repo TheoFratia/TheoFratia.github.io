@@ -4,6 +4,7 @@ import {
   VerticalTimelineElement,
 } from "react-vertical-timeline-component";
 
+import SkillGraph from "../components/SkillGraph";
 import { techUrl } from "../components/TechLink";
 import { experiences, skills, formations, interets, languages } from "../constants";
 import { projectsUsing } from "../constants/projects";
@@ -44,7 +45,9 @@ const SkillCard = ({ skill }) => {
 };
 
 const Timeline = ({ items, subtitle }) => (
-  <div className='mt-10 flex'>
+  <div className='timeline relative mt-10 flex'>
+    {/* Se remplit au fil du défilement, voir index.css */}
+    <span className='timeline-light' aria-hidden='true' />
     <VerticalTimeline lineColor='#dbeafe'>
       {items.map((item) => (
         <VerticalTimelineElement
@@ -104,8 +107,9 @@ const About = () => {
       <div className='mt-16'>
         <h2 className='subhead-text'>Mes compétences</h2>
         <p className='mt-2 text-slate-500'>
-          Cliquez sur une technologie pour voir les projets qui l'utilisent.
+          Chaque technologie est reliée aux projets où je l'ai utilisée.
         </p>
+        <SkillGraph />
         {SKILL_TYPES.map((type) => (
           <div key={type} className='mt-8'>
             <h3 className='font-poppins font-semibold text-slate-600'>{type}</h3>

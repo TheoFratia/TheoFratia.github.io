@@ -5,6 +5,7 @@ import TechLink from "../components/TechLink";
 import ProjectVideo from "../components/ProjectVideo";
 import { findProject, projects } from "../constants/projects";
 import { getProjectImages } from "../utils/projectImages";
+import { useAnimatedLinks } from "../utils/viewTransition";
 
 const List = ({ title, items }) => (
   <div>
@@ -20,19 +21,24 @@ const List = ({ title, items }) => (
   </div>
 );
 
-const NeighbourLink = ({ project, label, right }) => (
-  <Link
-    to={`/projects/${project.slug}`}
-    className={`project-card flex-1 rounded-2xl bg-white p-5 shadow-md ring-1 ring-slate-200/70 ${right ? "text-right" : ""}`}
-  >
-    <span className='text-sm text-slate-500'>{label}</span>
-    <span className='mt-1 block font-poppins font-semibold'>{project.name}</span>
-  </Link>
-);
+const NeighbourLink = ({ project, label, right }) => {
+  const { toProject } = useAnimatedLinks();
+  return (
+    <Link
+      to={`/projects/${project.slug}`}
+      onClick={toProject(project.slug)}
+      className={`project-card flex-1 rounded-2xl bg-white p-5 shadow-md ring-1 ring-slate-200/70 ${right ? "text-right" : ""}`}
+    >
+      <span className='text-sm text-slate-500'>{label}</span>
+      <span className='mt-1 block font-poppins font-semibold'>{project.name}</span>
+    </Link>
+  );
+};
 
 const ProjectDetail = () => {
   const { slug } = useParams();
   const project = findProject(slug);
+  const { toList } = useAnimatedLinks();
 
   if (!project)
     return (
@@ -50,7 +56,7 @@ const ProjectDetail = () => {
 
   return (
     <article key={slug} className='max-container page-in'>
-      <Link to='/projects' className='font-semibold text-blue-500 hover:underline'>
+      <Link to='/projects' onClick={toList(slug)} className='font-semibold text-blue-500 hover:underline'>
         ← Tous les projets
       </Link>
 

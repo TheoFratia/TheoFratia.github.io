@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -16,16 +16,39 @@ const routePages = () => ({
   name: 'route-pages',
   apply: 'build',
   closeBundle() {
+    const page = readFileSync('dist/index.html', 'utf8').replace(HOME_ONLY, '')
     for (const route of ROUTES) {
       mkdirSync(`dist/${route}`, { recursive: true })
-      copyFileSync('dist/index.html', `dist/${route}/index.html`)
+      writeFileSync(`dist/${route}/index.html`, page)
     }
+  },
+})
+
+// Sur l'accueil, le navigateur commence à télécharger la 3D dès la lecture du
+// HTML, sans attendre que React démarre. Les autres pages n'en ont pas besoin.
+const HOME_ONLY = / *<link data-home[^>]*>\n?/g
+
+const preloadHomeScene = () => ({
+  name: 'preload-home-scene',
+  apply: 'build',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (html, { bundle }) => {
+      const files = Object.values(bundle)
+      const scene = files.find(({ name, isDynamicEntry }) => isDynamicEntry && name === 'HomeScene')
+      const avatar = files.find(({ name }) => name === 'avatar-anime.glb')
+      return html.replace('  </head>', [
+        `    <link data-home rel="modulepreload" crossorigin href="/${scene.fileName}">`,
+        `    <link data-home rel="preload" as="fetch" crossorigin href="/${avatar.fileName}">`,
+        '  </head>',
+      ].join('\n'))
+    },
   },
 })
 
 // https://vitejs.dev/config/
 export default defineConfig({
   base: '/',
-  plugins: [react(), routePages()],
-  assetsInclude: ['**/*.glb', '**/*.fbx'],
+  plugins: [react(), preloadHomeScene(), routePages()],
+  assetsInclude: ['**/*.glb'],
 })

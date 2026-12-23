@@ -1,143 +1,12 @@
 import { useMemo, useRef } from "react";
-import { RoundedBox } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
-import { CatmullRomCurve3, MathUtils, Quaternion, Vector3 } from "three";
+import { CatmullRomCurve3, MathUtils, Vector3 } from "three";
 
 import { prefersReducedMotion } from "../utils/motion";
+import { createTechGeometries } from "./techGeometry";
 
-const BLUE = "#2b77e7";
-const CYAN = "#00c6ff";
-const NAVY = "#1D2235";
-
-const Clay = ({ color }) => (
-  <meshStandardMaterial color={color} roughness={0.4} toneMapped={false} />
-);
-
-const Block = ({ size, color, radius = 0.04, ...props }) => (
-  <RoundedBox args={size} radius={radius} smoothness={4} {...props}>
-    <Clay color={color} />
-  </RoundedBox>
-);
-
-const UP = new Vector3(0, 1, 0);
-
-// Trait arrondi entre deux points
-const Stroke = ({ from, to, color, r = 0.055 }) => {
-  const { position, quaternion, length } = useMemo(() => {
-    const a = new Vector3(...from, 0);
-    const b = new Vector3(...to, 0);
-    const direction = b.clone().sub(a);
-    return {
-      position: a.clone().add(b).multiplyScalar(0.5),
-      length: direction.length(),
-      quaternion: new Quaternion().setFromUnitVectors(UP, direction.normalize()),
-    };
-  }, [from, to]);
-  return (
-    <mesh position={position} quaternion={quaternion}>
-      <capsuleGeometry args={[r, length, 8, 20]} />
-      <Clay color={color} />
-    </mesh>
-  );
-};
-
-const Phone = () => (
-  <group>
-    <Block size={[0.56, 1.1, 0.09]} radius={0.044} color={NAVY} />
-    <Block size={[0.49, 1.02, 0.02]} radius={0.009} color='#e8f4ff' position-z={0.042} />
-    <Block size={[0.41, 0.24, 0.03]} radius={0.014} color={BLUE} position={[0, 0.33, 0.055]} />
-    {[0, 1, 2, 3, 4, 5].map((i) => (
-      <Block
-        key={i}
-        size={[0.11, 0.11, 0.03]}
-        radius={0.014}
-        color={[CYAN, BLUE, "#8b7bff", "#8b7bff", CYAN, BLUE][i]}
-        position={[-0.15 + (i % 3) * 0.15, 0.1 - Math.floor(i / 3) * 0.16, 0.055]}
-      />
-    ))}
-    <Block size={[0.2, 0.035, 0.03]} radius={0.014} color={NAVY} position={[0, -0.42, 0.05]} />
-  </group>
-);
-
-const Code = () => (
-  <group>
-    <Stroke from={[-0.3, 0.26]} to={[-0.58, 0]} color='#ffffff' />
-    <Stroke from={[-0.58, 0]} to={[-0.3, -0.26]} color='#ffffff' />
-    <Stroke from={[0.1, 0.34]} to={[-0.1, -0.34]} color={CYAN} />
-    <Stroke from={[0.3, 0.26]} to={[0.58, 0]} color='#ffffff' />
-    <Stroke from={[0.58, 0]} to={[0.3, -0.26]} color='#ffffff' />
-  </group>
-);
-
-const Chip = () => (
-  <group>
-    <Block size={[0.66, 0.66, 0.14]} color={BLUE} />
-    <Block size={[0.32, 0.32, 0.06]} radius={0.025} color={CYAN} position-z={0.07} />
-    {[0, 1, 2, 3].flatMap((side) =>
-      [-0.19, 0, 0.19].map((offset) => (
-        <group key={`${side}${offset}`} rotation-z={(side * Math.PI) / 2}>
-          <Block size={[0.07, 0.16, 0.05]} radius={0.02} color='#ffffff' position={[offset, 0.38, 0]} />
-        </group>
-      ))
-    )}
-  </group>
-);
-
-const Gamepad = () => (
-  <group>
-    <Block size={[0.84, 0.42, 0.18]} radius={0.085} color='#ffffff' />
-    {[-1, 1].map((side) => (
-      <mesh key={side} position={[side * 0.34, -0.16, 0]} rotation-z={side * 0.35} scale={[1, 1.5, 0.75]}>
-        <sphereGeometry args={[0.14, 32, 24]} />
-        <Clay color='#ffffff' />
-      </mesh>
-    ))}
-    <Block size={[0.18, 0.06, 0.05]} radius={0.02} color={BLUE} position={[-0.23, 0.04, 0.095]} />
-    <Block size={[0.06, 0.18, 0.05]} radius={0.02} color={BLUE} position={[-0.23, 0.04, 0.095]} />
-    {[[0.2, 0.1], [0.3, 0.02], [0.2, -0.06], [0.1, 0.02]].map(([x, y], i) => (
-      <mesh key={i} position={[x, y, 0.095]}>
-        <sphereGeometry args={[0.038, 20, 16]} />
-        <Clay color={i % 2 ? CYAN : "#8b7bff"} />
-      </mesh>
-    ))}
-  </group>
-);
-
-const Wifi = () => (
-  <group position-y={-0.22}>
-    <mesh>
-      <sphereGeometry args={[0.085, 24, 18]} />
-      <Clay color={CYAN} />
-    </mesh>
-    {[0.26, 0.45, 0.64].map((radius) => (
-      <group key={radius} rotation-z={Math.PI / 4}>
-        <mesh>
-          <torusGeometry args={[radius, 0.052, 16, 40, Math.PI / 2]} />
-          <Clay color='#ffffff' />
-        </mesh>
-        {[[radius, 0], [0, radius]].map(([x, y]) => (
-          <mesh key={x} position={[x, y, 0]}>
-            <sphereGeometry args={[0.052, 16, 12]} />
-            <Clay color='#ffffff' />
-          </mesh>
-        ))}
-      </group>
-    ))}
-  </group>
-);
-
-const Database = () => (
-  <group>
-    {[0.26, 0, -0.26].map((y, i) => (
-      <mesh key={y} position-y={y}>
-        <cylinderGeometry args={[0.34, 0.34, 0.2, 48]} />
-        <Clay color={[CYAN, "#ffffff", BLUE][i]} />
-      </mesh>
-    ))}
-  </group>
-);
-
-const OBJECTS = [Phone, Code, Gamepad, Wifi, Chip, Database];
+let geometries;
+const getGeometries = () => (geometries ??= createTechGeometries());
 
 // Boucle suivie par les objets. Les étapes évitent le visage du personnage,
 // le texte et la barre de navigation.
@@ -162,37 +31,64 @@ const TALL_LOOP = loop([
   [0, -3.5, -4],
 ]);
 
+// Dépassement élastique à l'arrivée, comme un objet qu'on lance
+const backOut = (t) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
+
 /** Objets du développeur mobile, qui tournent autour du personnage avec lui. */
-export function TechObjects({ turn }) {
+export function TechObjects({ turn, body }) {
   const items = useRef([]);
+  const age = useRef(0);
+  const shapes = useMemo(getGeometries, []);
   const reduced = useMemo(prefersReducedMotion, []);
   const wide = useThree(({ size }) => size.width > size.height);
   const path = wide ? WIDE_LOOP : TALL_LOOP;
+  const scale = wide ? 0.85 : 0.55;
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock }, delta) => {
+    // Ils jaillissent du socle quand le personnage touche le sol
+    if (body.landings) age.current += reduced ? 10 : Math.min(delta, 0.05);
     const t = reduced ? 0 : clock.elapsedTime;
+
     items.current.forEach((item, i) => {
+      const entrance = MathUtils.clamp((age.current - i * 0.07) / 0.8, 0, 1);
+      item.visible = entrance > 0;
+      if (!item.visible) return;
+
       // 6 objets, 3 textes : chaque tour avance de deux étapes
       const progress = MathUtils.euclideanModulo(
-        i / OBJECTS.length + turn.value / 3, 1
+        i / shapes.length + turn.value / 3, 1
       );
       path.getPoint(progress, item.position);
-      item.position.y += Math.sin(t * 0.9 + i * 1.7) * 0.07;
+      const out = backOut(entrance);
+      const distance = item.position.length();
+      item.position.multiplyScalar(out);
+      item.position.y -= (1 - entrance) ** 2 * 0.9;
+      item.scale.setScalar(scale * Math.max(out, 0.001));
+
+      // L'onde de choc d'une réception les secoue en les atteignant
+      const shock = body.sinceLanding - distance * 0.09;
+      const kick =
+        entrance === 1 && shock > 0 && shock < 1.2
+          ? Math.sin(shock * 13) * Math.exp(-shock * 4.5)
+          : 0;
+      item.position.y += Math.sin(t * 0.9 + i * 1.7) * 0.07 + kick * 0.16;
       item.rotation.set(
-        Math.sin(t * 0.6 + i) * 0.12,
-        Math.sin(t * 0.5 + i * 2) * 0.45,
-        Math.sin(t * 0.7 + i * 3) * 0.1
+        Math.sin(t * 0.6 + i) * 0.12 + kick * 0.25,
+        Math.sin(t * 0.5 + i * 2) * 0.45 + (1 - out) * 5,
+        Math.sin(t * 0.7 + i * 3) * 0.1 + kick * (i % 2 ? 0.3 : -0.3)
       );
     });
   });
 
-  return OBJECTS.map((Item, i) => (
-    <group
+  return shapes.map((geometry, i) => (
+    <mesh
       key={i}
       ref={(node) => node && (items.current[i] = node)}
-      scale={wide ? 0.85 : 0.55}
+      geometry={geometry}
+      visible={false}
+      dispose={null}
     >
-      <Item />
-    </group>
+      <meshStandardMaterial vertexColors roughness={0.4} toneMapped={false} />
+    </mesh>
   ));
 }
