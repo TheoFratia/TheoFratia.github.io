@@ -8,6 +8,17 @@
   "use strict";
 
   /**
+   * Age computed from the birth date (data-birthdate="YYYY-MM-DD")
+   */
+  document.querySelectorAll('[data-birthdate]').forEach(el => {
+    const [year, month, day] = el.dataset.birthdate.split('-').map(Number)
+    const today = new Date()
+    const birthdayPassed = today.getMonth() + 1 > month ||
+      (today.getMonth() + 1 === month && today.getDate() >= day)
+    el.textContent = today.getFullYear() - year - (birthdayPassed ? 0 : 1)
+  })
+
+  /**
    * Easy selector helper function
    */
   const select = (el, all = false) => {
