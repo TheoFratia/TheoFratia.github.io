@@ -58,6 +58,7 @@ jobs:
       - name: Publication sur gh-pages
         working-directory: en-ligne
         run: |
+          echo "$GITHUB_SHA" > ../dist/version.txt
           rsync -a --delete --exclude .git ../dist/ ./
           git add -A
           if git diff --cached --quiet; then
@@ -70,9 +71,14 @@ jobs:
           git push
       - name: Vérification du site en ligne
         run: |
+          site=https://theofratia.github.io
           for i in $(seq 1 60); do
-            if curl -fsS "https://theofratia.github.io/?v=$GITHUB_SHA-$i" | cmp -s - dist/index.html; then
-              echo "La nouvelle version est en ligne"
+            version=$(curl -fsS "$site/version.txt?v=$GITHUB_SHA-$i" || true)
+            if [ "$version" = "$GITHUB_SHA" ]; then
+              for page in / /about /projects; do
+                curl -fsSL -o /dev/null "$site$page?v=$GITHUB_SHA"
+                echo "$page OK"
+              done
               exit 0
             fi
             sleep 10
