@@ -576,7 +576,7 @@ body:has(.card[data-color="green"]:hover) {
   }
 }
 
-/* Le nouveau texte arrive du côté vers lequel on tourne */
+/* Le nouveau texte glisse dans le sens où tourne le personnage */
 .stage-text > * {
   animation: stage-in 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -592,7 +592,7 @@ body:has(.card[data-color="green"]:hover) {
 @keyframes stage-in {
   from {
     opacity: 0;
-    transform: translateX(calc(var(--direction) * 48px));
+    transform: translateX(calc(var(--direction) * -48px));
   }
 }
 

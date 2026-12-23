@@ -8,7 +8,8 @@ const COMMIT_THRESHOLD = 0.18;
 const TAP_DISTANCE = 8;
 
 /**
- * Rotation du personnage : 1 tour complet = 1 étape.
+ * Rotation du personnage : 1 tour complet = 1 étape. Tourner vers la droite
+ * (`value` augmente) mène à l'onglet de droite.
  * Tout ce qui bouge à chaque image reste dans une ref, pour que la rotation
  * ne provoque aucun rendu React.
  */
@@ -50,9 +51,8 @@ const useTurn = (stageCount, areaRef) => {
   };
 
   const goTo = (index) => {
-    // Chemin le plus court : de la 3e étape à la 1re, on continue tout droit
-    const delta = mod(index - Math.round(turn.target), stageCount);
-    goBy(delta > stageCount / 2 ? delta - stageCount : delta);
+    // Il tourne du côté de l'onglet choisi, quitte à faire deux tours
+    goBy(index - mod(Math.round(turn.target), stageCount));
   };
 
   // Appelé à chaque image. Ressort amorti, identique à 30, 60 ou 120 Hz.
@@ -113,10 +113,10 @@ const useTurn = (stageCount, areaRef) => {
 
     const onMove = (e) => {
       if (e.pointerId !== start?.id) return;
-      turn.target = start.origin - (e.clientX - start.x) / start.perTurn;
+      turn.target = start.origin + (e.clientX - start.x) / start.perTurn;
       if (Math.abs(e.clientX - start.x) > TAP_DISTANCE) turn.interacted = true;
       const elapsed = Math.max(e.timeStamp - start.lastTime, 1) / 1000;
-      const speed = -(e.clientX - start.lastX) / start.perTurn / elapsed;
+      const speed = (e.clientX - start.lastX) / start.perTurn / elapsed;
       start.speed += (speed - start.speed) * 0.4;
       start.lastX = e.clientX;
       start.lastTime = e.timeStamp;

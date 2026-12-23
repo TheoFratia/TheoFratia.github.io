@@ -15,6 +15,7 @@ const SHORT_HEIGHT = 500; // téléphone à l'horizontale
 const HINT_HEIGHT = 45;
 const NAVBAR_HEIGHT = 70;
 const TEXT_OVERLAP = 14; // le socle peut passer un peu derrière le texte
+const PLATFORM_FIT = 2.25; // recul pour voir le socle entier en largeur
 
 // Cadrage du personnage dans l'espace laissé libre par le texte
 const getFraming = ({ width, height }, textHeight) => {
@@ -32,7 +33,7 @@ const getFraming = ({ width, height }, textHeight) => {
 
   const free = Math.max(height - NAVBAR_HEIGHT - textHeight + TEXT_OVERLAP, 150);
   return {
-    distance: (2.35 * height) / free,
+    distance: Math.max((2.35 * height) / free, (PLATFORM_FIT * height) / width),
     offsetX: 0,
     offsetY: height / 2 - NAVBAR_HEIGHT - free / 2,
   };

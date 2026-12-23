@@ -75,7 +75,7 @@ const Home = () => {
         </ErrorBoundary>
       )}
 
-      <div ref={textRef} className='home-text absolute inset-x-4 bottom-16 z-10 flex flex-col gap-5 sm:inset-x-10 lg:inset-x-auto lg:bottom-auto lg:left-[6%] lg:top-1/2 lg:w-[42%] lg:max-w-xl lg:-translate-y-1/2'>
+      <div ref={textRef} className='home-text absolute inset-x-4 bottom-14 z-10 flex flex-col gap-3 sm:inset-x-10 sm:bottom-16 sm:gap-5 lg:inset-x-auto lg:bottom-auto lg:left-[6%] lg:top-1/2 lg:w-[42%] lg:max-w-xl lg:-translate-y-1/2'>
         <HomeInfo stage={stage} direction={direction} />
         <TurnControls stage={stage} goBy={goBy} goTo={goTo} />
       </div>

@@ -97,7 +97,7 @@ export function Platform({ turn, body }) {
     waveUniforms.uAge.value = body.sinceLanding;
     wave.current.visible = body.sinceLanding < 0.75;
 
-    arrows.current.rotation.z = -turn.value * Math.PI * 2;
+    arrows.current.rotation.z = turn.value * Math.PI * 2;
     // Les flèches attirent l'œil tant que personne n'a tourné le personnage
     const opacity = turn.interacted
       ? turn.dragging ? 1 : 0.55

@@ -399,7 +399,7 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
     step(delta);
     body.update(delta);
     if (!reduced && state.ready)
-      balance.update(delta, turn.velocity, !body.airborne && !body.windup);
+      balance.update(delta, -turn.velocity, !body.airborne && !body.windup);
     arrive(delta);
     chooseAnimation();
     const progress = updatePose(delta, t);
@@ -415,7 +415,7 @@ export function Avatar({ turn, body, step, stage, onShown, onReady, onTrick }) {
     group.position.y = FLOOR - body.dip + body.height;
     state.wobble = damp(state.wobble ?? 0, tease(t), 10, delta);
     // Il tourne sur lui-même, et cette toupie penche de plus en plus
-    yaw.setFromAxisAngle(UP, state.wobble - turn.value * TURN);
+    yaw.setFromAxisAngle(UP, state.wobble + turn.value * TURN);
     group.quaternion
       .setFromEuler(tilt.set(stagger.tiltX, 0, stagger.tiltZ))
       .multiply(yaw);

@@ -56,7 +56,7 @@ export function TechObjects({ turn, body }) {
 
       // 6 objets, 3 textes : chaque tour avance de deux étapes
       const progress = MathUtils.euclideanModulo(
-        i / shapes.length + turn.value / 3, 1
+        i / shapes.length - turn.value / 3, 1
       );
       path.getPoint(progress, item.position);
       const out = backOut(entrance);

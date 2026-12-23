@@ -110,7 +110,7 @@ export function Backdrop({ turn, stage }) {
       });
     }
     // Le décor accompagne le personnage, plus lentement, pour la profondeur
-    world.current.rotation.y = drift.current - turn.value * 0.9;
+    world.current.rotation.y = drift.current + turn.value * 0.9;
 
     const k = 1 - Math.exp(-3 * delta);
     uniforms.top.value.lerp(MOODS[stage].top, k);
