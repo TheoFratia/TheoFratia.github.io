@@ -11,7 +11,8 @@ const PAGES = [
   { path: "/projects", text: "" },
 ];
 
-const server = await preview({ preview: { port: 4173, strictPort: true } });
+// "mpa" : comme GitHub Pages, renvoie une 404 si la page n'a pas de fichier
+const server = await preview({ appType: "mpa", preview: { port: 4173, strictPort: true } });
 const origin = "http://localhost:4173";
 const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
@@ -28,11 +29,7 @@ const checkPage = async ({ path, text }) => {
       errors.push(`console : ${m.text()}`);
   });
   page.on("response", (r) => {
-    // Le serveur de preview renvoie index.html pour un fichier manquant
-    const missing =
-      r.request().resourceType() !== "document" &&
-      r.headers()["content-type"]?.includes("text/html");
-    if (r.url().startsWith(origin) && (r.status() >= 400 || missing))
+    if (r.url().startsWith(origin) && r.status() >= 400)
       errors.push(`fichier introuvable : ${r.url()}`);
   });
 
