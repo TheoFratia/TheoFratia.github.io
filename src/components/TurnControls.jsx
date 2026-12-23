@@ -7,7 +7,7 @@ const Chevron = ({ flip }) => (
 );
 
 const arrowClass =
-  "hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-blue-500 shadow-md transition hover:scale-110 active:scale-95";
+  "turn-arrow hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-blue-500 shadow-md transition hover:scale-110 active:scale-95";
 
 // Montre les trois textes disponibles et permet d'y aller sans glisser
 export const TurnControls = ({ stage, goBy, goTo }) => (

@@ -211,6 +211,8 @@ body:has(.card[data-color="green"]:hover) {
 
 /* Page d'accueil */
 .home {
+  height: 100vh;
+  height: 100dvh; /* tient compte des barres du navigateur mobile */
   background: linear-gradient(#3f8cf0, #bfe3fb 55%, #eef3fb);
   touch-action: pan-y;
   user-select: none;
@@ -220,6 +222,86 @@ body:has(.card[data-color="green"]:hover) {
 
 .home:active {
   cursor: grabbing;
+}
+
+/* Téléphone à l'horizontale : texte compact à gauche, personnage à droite */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 500px) {
+  .home .home-text {
+    inset: calc(50% + 30px) auto auto 4%;
+    width: 48%;
+    max-width: 480px;
+    transform: translateY(-50%);
+    gap: 14px;
+  }
+
+  .home .home-card {
+    min-height: 144px;
+    padding: 12px 20px;
+  }
+
+  .home .home-card h1,
+  .home .home-card p {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .home .home-card h1 {
+    font-size: 18px;
+  }
+
+  .home .home-card p + p,
+  .home .home-card h1 + p {
+    margin-top: 6px;
+  }
+
+  .home .home-card a {
+    margin-top: 12px;
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  .home .home-text .turn-arrow {
+    display: none;
+  }
+
+  .home .home-text button {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .home .home-hint {
+    left: 75%;
+    bottom: 6px;
+  }
+
+  .home .turn-hint {
+    padding: 6px 14px;
+    font-size: 11px;
+  }
+
+  /* À côté du logo, le bas de l'écran étant occupé */
+  .home .home-sound {
+    inset: 21px auto auto 128px;
+  }
+}
+
+@media (orientation: landscape) and (min-width: 560px) and (max-width: 640px) and (max-height: 500px) {
+  .home .home-card {
+    padding: 10px 14px;
+  }
+
+  .home .home-card h1 {
+    font-size: 16px;
+  }
+
+  .home .home-card p {
+    font-size: 13px;
+  }
+
+  .home .home-text button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
 }
 
 /* Le nouveau texte arrive du côté vers lequel on tourne */

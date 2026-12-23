@@ -20,7 +20,7 @@ const LinkCard = ({ text, to, label }) => (
 
 const HomeInfo = ({ stage, direction }) => (
   <div
-    className='neo-brutalism-blue flex min-h-[214px] sm:min-h-[230px] w-full flex-col justify-center overflow-hidden px-6 py-5 sm:px-9 sm:py-7 text-white'
+    className='home-card neo-brutalism-blue flex min-h-[214px] sm:min-h-[230px] w-full flex-col justify-center overflow-hidden px-6 py-5 sm:px-9 sm:py-7 text-white'
     aria-live='polite'
   >
     {/* La clé relance l'animation d'entrée à chaque changement de texte */}

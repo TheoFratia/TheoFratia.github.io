@@ -9,12 +9,24 @@ import useTurn from "../hooks/useTurn";
 import { Avatar, Clouds, Platform, Sky } from "../models";
 import { STAGES } from "../components/HomeInfo";
 
+// Mêmes seuils que les règles « Page d'accueil » de index.css
 const DESKTOP = 1024;
+const SHORT_HEIGHT = 500; // téléphone à l'horizontale
+const HINT_HEIGHT = 45;
 const NAVBAR_HEIGHT = 70;
 const MOBILE_TEXT_HEIGHT = 345; // texte + onglets + consigne
 
 // Cadrage du personnage dans l'espace laissé libre par le texte
 const getFraming = ({ width, height }) => {
+  if (width > height && width >= 560 && height <= SHORT_HEIGHT) {
+    const free = height - NAVBAR_HEIGHT - HINT_HEIGHT;
+    return {
+      distance: (2.35 * height) / free,
+      offsetX: -width * 0.25,
+      offsetY: height / 2 - NAVBAR_HEIGHT - free / 2,
+    };
+  }
+
   if (width >= DESKTOP)
     return { distance: 3.3, offsetX: -width * 0.2, offsetY: height * 0.03 };
 
@@ -70,7 +82,7 @@ const Home = () => {
   }, [isPlayingMusic]);
 
   return (
-    <section ref={areaRef} className='home relative h-screen w-full overflow-hidden'>
+    <section ref={areaRef} className='home relative w-full overflow-hidden'>
       <Canvas
         className='!absolute inset-0'
         dpr={[1, 2]}
@@ -90,18 +102,18 @@ const Home = () => {
         </Suspense>
       </Canvas>
 
-      <div className='absolute inset-x-4 bottom-16 z-10 flex flex-col gap-5 sm:inset-x-10 lg:inset-x-auto lg:bottom-auto lg:left-[6%] lg:top-1/2 lg:w-[42%] lg:max-w-xl lg:-translate-y-1/2'>
+      <div className='home-text absolute inset-x-4 bottom-16 z-10 flex flex-col gap-5 sm:inset-x-10 lg:inset-x-auto lg:bottom-auto lg:left-[6%] lg:top-1/2 lg:w-[42%] lg:max-w-xl lg:-translate-y-1/2'>
         <HomeInfo stage={stage} direction={direction} />
         <TurnControls stage={stage} goBy={goBy} goTo={goTo} />
       </div>
 
       {isReady && !hasTurned && (
-        <div className='pointer-events-none absolute bottom-3 left-[calc(50%+1.25rem)] z-10 -translate-x-1/2 lg:left-[70%]'>
+        <div className='home-hint pointer-events-none absolute bottom-3 left-[calc(50%+1.25rem)] z-10 -translate-x-1/2 lg:left-[70%]'>
           <TurnHint />
         </div>
       )}
 
-      <div className='absolute bottom-2 left-2 z-10'>
+      <div className='home-sound absolute bottom-2 left-2 z-10'>
         <button
           type='button'
           onClick={() => setIsPlayingMusic(!isPlayingMusic)}
