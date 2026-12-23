@@ -8,7 +8,7 @@ const Navbar = () => {
       <NavLink to='/'>
         <img src={logo} alt='logo' className='w-18 h-18 object-contain' />
       </NavLink>
-      <nav className='flex text-lg gap-7 font-medium'>
+      <nav className='flex text-base sm:text-lg gap-5 sm:gap-7 font-medium rounded-full bg-white/70 px-4 sm:px-6 py-2'>
         <NavLink to='/about' className={({ isActive }) => isActive ? "text-blue-600" : "text-black" }>
           A propos
         </NavLink>

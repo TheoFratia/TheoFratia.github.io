@@ -1,0 +1,46 @@
+import { STAGES } from "./HomeInfo";
+
+const Chevron = ({ flip }) => (
+  <svg viewBox='0 0 24 24' className={`h-5 w-5 ${flip ? "rotate-180" : ""}`} fill='none' stroke='currentColor' strokeWidth='2.5' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+    <path d='M9 5l7 7-7 7' />
+  </svg>
+);
+
+const arrowClass =
+  "hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-blue-500 shadow-md transition hover:scale-110 active:scale-95";
+
+// Montre les trois textes disponibles et permet d'y aller sans glisser
+export const TurnControls = ({ stage, goBy, goTo }) => (
+  <div className='flex items-center justify-between gap-2'>
+    <button type='button' className={arrowClass} onClick={() => goBy(-1)} aria-label='Texte précédent'>
+      <Chevron flip />
+    </button>
+    <div className='flex flex-1 justify-center gap-1 sm:gap-2'>
+      {STAGES.map((label, i) => (
+        <button
+          key={label}
+          type='button'
+          onClick={() => goTo(i)}
+          aria-current={i === stage}
+          className={`whitespace-nowrap rounded-full px-3 py-2 text-xs font-semibold transition-colors duration-300 sm:px-4 sm:text-sm ${
+            i === stage ? "bg-blue-500 text-white" : "bg-white/70 text-black-500 hover:bg-white"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+    <button type='button' className={arrowClass} onClick={() => goBy(1)} aria-label='Texte suivant'>
+      <Chevron />
+    </button>
+  </div>
+);
+
+export const TurnHint = () => (
+  <p className='turn-hint flex items-center gap-3 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm font-semibold text-black-500 shadow-lg'>
+    <svg viewBox='0 0 24 24' className='h-5 w-5 text-blue-500' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+      <path d='M8 7l-5 5 5 5M16 7l5 5-5 5M3 12h18' />
+    </svg>
+    Faites-moi tourner pour lire la suite
+  </p>
+);

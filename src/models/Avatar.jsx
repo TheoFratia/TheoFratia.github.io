@@ -1,239 +1,141 @@
-import { a } from "@react-spring/three";
-import { useEffect, useRef, useMemo } from "react";
-import { useGLTF, useFBX, useAnimations } from "@react-three/drei";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { useAnimations, useFBX, useGLTF } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { LoopOnce, MathUtils } from "three";
 
 import avatarScene from "../assets/3d/avatar.glb";
 import edgeSlipFBX from "../assets/3d/Edge Slip.fbx";
 import neutralIdleFBX from "../assets/3d/Neutral Idle.fbx";
-import offensiveIdleFBX from "../assets/3d/Offensive Idle.fbx";
 import talkingFBX from "../assets/3d/Talking.fbx";
 import wavingFBX from "../assets/3d/Waving.fbx";
 import yellingFBX from "../assets/3d/Yelling.fbx";
+import { prefersReducedMotion } from "../utils/motion";
 
+const FLOOR = -0.95;
+const FADE_SPEED = 7;
 
-export function Avatar({
-  isRotating,
-  setIsRotating,
-  setCurrentStage,
-  ...props
-}) {
+// Geste joué une fois à l'arrivée sur chaque texte, avant de revenir au repos
+const GESTURES = ["Waving", "Talking", "Yelling"];
+
+const toClip = ({ animations }, name) => {
+  const clip = animations[0].clone();
+  clip.name = name;
+  clip.tracks.forEach((track) => {
+    track.name = track.name.replace("mixamorig", "");
+  });
+  return clip;
+};
+
+export function Avatar({ turn, step, stage, onReady }) {
   const avatarRef = useRef();
-  const { gl, viewport } = useThree();
   const { nodes, materials } = useGLTF(avatarScene);
 
-  const { animations: edgeSlipAnimations } = useFBX(edgeSlipFBX);
-  const { animations: neutralIdleAnimations } = useFBX(neutralIdleFBX);
-  const { animations: offensiveIdleAnimations } = useFBX(offensiveIdleFBX);
-  const { animations: talkingAnimations } = useFBX(talkingFBX);
-  const { animations: wavingAnimations } = useFBX(wavingFBX);
-  const { animations: yellingAnimations } = useFBX(yellingFBX);
+  const edgeSlip = useFBX(edgeSlipFBX);
+  const neutral = useFBX(neutralIdleFBX);
+  const talking = useFBX(talkingFBX);
+  const waving = useFBX(wavingFBX);
+  const yelling = useFBX(yellingFBX);
 
-  const allAnimations = useMemo(() => {
-    const processClip = (clips, name) => {
-      if (clips && clips.length > 0) {
-        const clip = clips[0].clone();
-        clip.name = name;
-        clip.tracks.forEach((track) => {
-          track.name = track.name.replace("mixamorig", "");
-        });
-        return clip;
-      }
-      return null;
-    };
+  const clips = useMemo(
+    () => [
+      toClip(edgeSlip, "EdgeSlip"),
+      toClip(neutral, "Neutral"),
+      toClip(talking, "Talking"),
+      toClip(waving, "Waving"),
+      toClip(yelling, "Yelling"),
+    ],
+    [edgeSlip, neutral, talking, waving, yelling]
+  );
+  const { actions } = useAnimations(clips, avatarRef);
 
-    return [
-      processClip(edgeSlipAnimations, "EdgeSlip"),
-      processClip(neutralIdleAnimations, "Neutral"),
-      processClip(offensiveIdleAnimations, "OffensiveIdle"),
-      processClip(talkingAnimations, "Talking"),
-      processClip(wavingAnimations, "Waving"),
-      processClip(yellingAnimations, "Yelling"),
-    ].filter(Boolean);
-  }, [
-    edgeSlipAnimations,
-    neutralIdleAnimations,
-    offensiveIdleAnimations,
-    talkingAnimations,
-    wavingAnimations,
-    yellingAnimations,
-  ]);
-
-  const { actions } = useAnimations(allAnimations, avatarRef);
-
-  const currentAnimationName = useRef("");
-  const previousAnimationName = useRef("");
-  const hasWaved = useRef(false);
+  const current = useRef("Neutral");
+  const greetedStep = useRef(null);
+  const teaseClock = useRef(0);
+  const look = useRef({ x: 0, y: 0 });
+  const reduced = useMemo(prefersReducedMotion, []);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      hasWaved.current = true;
-    }, 3500); // Laisse l'animation Waving jouer environ 3.5s
-    return () => clearTimeout(timer);
-  }, []);
-
-  const crossfade = (nextAnim) => {
-    if (currentAnimationName.current !== nextAnim) {
-      previousAnimationName.current = currentAnimationName.current;
-      currentAnimationName.current = nextAnim;
-
-      const nextAction = actions[nextAnim];
-      const prevAction = actions[previousAnimationName.current];
-
-      if (nextAction) {
-        nextAction.reset().fadeIn(0.5).play();
+    Object.entries(actions).forEach(([name, action]) => {
+      if (GESTURES.includes(name)) {
+        action.setLoop(LoopOnce, 1);
+        action.clampWhenFinished = true;
       }
-      if (prevAction) {
-        prevAction.fadeOut(0.5);
+      action.play().setEffectiveWeight(name === "Neutral" ? 1 : 0);
+    });
+    onReady();
+  }, [actions]);
+
+  const start = (name) => {
+    if (current.current === name) return;
+    current.current = name;
+    if (name !== "Neutral") actions[name].reset().play();
+  };
+
+  const updateAnimation = (delta) => {
+    const settled =
+      !turn.dragging && Math.abs(turn.value - turn.target) < 0.15;
+
+    if (turn.dragging && Math.abs(turn.velocity) > 0.25) {
+      start("EdgeSlip");
+    } else if (settled) {
+      if (greetedStep.current !== turn.target) {
+        greetedStep.current = turn.target;
+        start(GESTURES[stage]);
+      } else if (current.current === "EdgeSlip") {
+        start("Neutral");
       }
     }
+
+    const action = actions[current.current];
+    if (
+      GESTURES.includes(current.current) &&
+      action.time > action.getClip().duration - 0.5
+    )
+      start("Neutral");
+
+    // Fondu continu : même interrompu, l'enchaînement ne saute jamais
+    const k = 1 - Math.exp(-FADE_SPEED * delta);
+    Object.entries(actions).forEach(([name, a]) => {
+      const goal = name === current.current ? 1 : 0;
+      a.setEffectiveWeight(MathUtils.lerp(a.weight, goal, k));
+    });
   };
 
-  // Use a ref for the last mouse x position
-  const lastX = useRef(0);
-  // Use a ref for rotation speed
-  const rotationSpeed = useRef(0.087);
-  // Define a damping factor to control rotation damping
-  const dampingFactor = 0.95;
-
-  // Handle pointer (mouse or touch) down event
-  const handlePointerDown = (event) => {
-    event.stopPropagation();
-    event.preventDefault();
-    setIsRotating(true);
-
-    // Calculate the clientX based on whether it's a touch event or a mouse event
-    const clientX = event.touches ? event.touches[0].clientX : event.clientX;
-
-    // Store the current clientX position for reference
-    lastX.current = clientX;
+  // Petit balancement régulier qui montre que le personnage peut tourner
+  const tease = (delta) => {
+    if (turn.interacted || reduced) return 0;
+    teaseClock.current += delta;
+    const t = (teaseClock.current % 6) - 4;
+    return t > 0 ? Math.sin(t * Math.PI * 2) * Math.sin((t * Math.PI) / 2) * 0.5 : 0;
   };
 
-  // Handle pointer (mouse or touch) up event
-  const handlePointerUp = (event) => {
-    event.stopPropagation();
-    event.preventDefault();
-    setIsRotating(false);
-  };
+  useFrame(({ pointer }, delta) => {
+    step(delta);
+    updateAnimation(delta);
 
-  // Handle pointer (mouse or touch) move event
-  const handlePointerMove = (event) => {
-    event.stopPropagation();
-    event.preventDefault();
-    if (isRotating) {
-      // If rotation is enabled, calculate the change in clientX position
-      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+    const avatar = avatarRef.current;
+    const wobble = tease(delta);
+    avatar.rotation.y = MathUtils.damp(
+      avatar.userData.wobble ?? 0, wobble, 10, delta
+    );
+    avatar.userData.wobble = avatar.rotation.y;
+    avatar.rotation.y -= turn.value * Math.PI * 2;
+    // S'incline légèrement dans le sens de la rotation
+    avatar.rotation.z = MathUtils.clamp(turn.velocity * 0.04, -0.08, 0.08);
 
-      // calculate the change in the horizontal position of the mouse cursor or touch input,
-      // relative to the viewport's width
-      const delta = (clientX - lastX.current) / viewport.width;
-
-      // Update the avatar's rotation based on the mouse/touch movement
-      avatarRef.current.rotation.y += delta * 0.03 * Math.PI;
-
-      // Update the reference for the last clientX position
-      lastX.current = clientX;
-
-      // Update the rotation speed
-      rotationSpeed.current = delta * 0.01 * Math.PI;
-    }
-  };
-
-  // Handle keydown events
-  const handleKeyDown = (event) => {
-    if (event.key === "ArrowLeft") {
-      if (!isRotating) setIsRotating(true);
-
-      avatarRef.current.rotation.y += 0.005 * Math.PI;
-      rotationSpeed.current = 0.007;
-    } else if (event.key === "ArrowRight") {
-      if (!isRotating) setIsRotating(true);
-
-      avatarRef.current.rotation.y -= 0.005 * Math.PI;
-      rotationSpeed.current = -0.01;
-    }
-  };
-
-  // Handle keyup events
-  const handleKeyUp = (event) => {
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      setIsRotating(false);
-    }
-  };
-
-
-  useEffect(() => {
-    // Add event listeners for pointer and keyboard events
-    const canvas = gl.domElement;
-    canvas.addEventListener("pointerdown", handlePointerDown);
-    canvas.addEventListener("pointerup", handlePointerUp);
-    canvas.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("keydown", handleKeyDown);
-    window.addEventListener("keyup", handleKeyUp);
-
-    // Remove event listeners when component unmounts
-    return () => {
-      canvas.removeEventListener("pointerdown", handlePointerDown);
-      canvas.removeEventListener("pointerup", handlePointerUp);
-      canvas.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("keyup", handleKeyUp);
+    // La tête suit le curseur, seulement quand le personnage est de face
+    const facing = Math.max(0, Math.cos(turn.value * Math.PI * 2));
+    const { x, y } = look.current;
+    look.current = {
+      x: MathUtils.damp(x, pointer.x * 0.35 * facing, 4, delta),
+      y: MathUtils.damp(y, -pointer.y * 0.18 * facing, 4, delta),
     };
-  }, [gl, handlePointerDown, handlePointerUp, handlePointerMove]);
-
-  // This function is called on each frame update
-  useFrame(() => {
-    if (!isRotating) {
-      // Apply damping factor
-      rotationSpeed.current *= dampingFactor;
-
-      // Stop rotation when speed is very small
-      if (Math.abs(rotationSpeed.current) < 0.001) {
-        rotationSpeed.current = 0;
-      }
-
-      avatarRef.current.rotation.y += rotationSpeed.current;
-    }
-
-    const rotation = avatarRef.current.rotation.y;
-
-    const normalizedRotation =
-      ((rotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-
-    let stage = null;
-    switch (true) {
-      case normalizedRotation >= 0 && normalizedRotation <= 1.2:
-        stage = 1;
-        break;
-      case normalizedRotation >= 2.2 && normalizedRotation <= 3.5:
-        stage = 2;
-        break;
-      case normalizedRotation >= 4.5 && normalizedRotation <= 5.2:
-        stage = 3;
-        break;
-      default:
-        stage = null;
-    }
-
-    setCurrentStage(stage);
-
-    // Update animations
-    if (hasWaved.current) {
-      if (isRotating) {
-        crossfade("EdgeSlip");
-      } else {
-        if (stage === 1) crossfade("Neutral");
-        else if (stage === 2) crossfade("Talking");
-        else if (stage === 3) crossfade("Yelling");
-        else crossfade("OffensiveIdle");
-      }
-    } else {
-      crossfade("Waving");
-    }
+    nodes.Head.rotation.y += look.current.x;
+    nodes.Head.rotation.x += look.current.y;
   });
 
   return (
-    <a.group ref={avatarRef} {...props} dispose={null}>
+    <group ref={avatarRef} position={[0, FLOOR, 0]} dispose={null}>
       <primitive object={nodes.Hips} />
       <skinnedMesh
         name="EyeLeft"
@@ -297,7 +199,7 @@ export function Avatar({
         material={materials.Wolf3D_Glasses}
         skeleton={nodes.Wolf3D_Glasses.skeleton}
       />
-    </a.group>
+    </group>
   );
 }
 

@@ -3,51 +3,58 @@ import { Link } from "react-router-dom";
 import { arrow } from "../assets/icons";
 import { getAge } from "../utils/age";
 
-const HomeInfo = ({ currentStage }) => {
-  if (currentStage === 1)
-    return (
-      <h1 className='sm:text-xl sm:leading-snug text-center neo-brutalism-blue py-6 px-10 text-white mx-5 w-full max-w-3xl'>
-        Je m'appelle
-        <span className='font-semibold mx-2 text-white'>Théo Fratia</span>
-        👋
-        <br />
-        J'ai {getAge()} ans et je suis diplomé d'un Mastère Expert en Développement Mobile &
-        IoT <br />
-        <strong>Actuellement en recherche d'un emploi en développement mobile.</strong>
-      </h1>
-    );
+export const STAGES = ["Qui suis-je ?", "Mon parcours", "Mes projets"];
 
-  if (currentStage === 2) {
-    return (
-      <div className='info-box'>
-        <p className='font-medium sm:text-xl text-center'>
-          Venez découvrir mon parcours ainsi que mon profil.
-        </p>
+const LinkCard = ({ text, to, label }) => (
+  <>
+    <p className='font-medium text-lg sm:text-2xl sm:leading-snug'>{text}</p>
+    <Link
+      to={to}
+      className='neo-brutalism-white mt-6 inline-flex items-center gap-3 rounded-lg py-3 px-6 font-semibold text-blue-500'
+    >
+      {label}
+      <img src={arrow} alt='' className='w-4 h-4 object-contain' />
+    </Link>
+  </>
+);
 
-        <Link to='/about' className='neo-brutalism-white neo-btn'>
-          En savoir plus
-          <img src={arrow} alt='arrow' className='w-4 h-4 object-contain' />
-        </Link>
-      </div>
-    );
-  }
-
-  if (currentStage === 3) {
-    return (
-      <div className='info-box'>
-        <p className='font-medium text-center sm:text-xl'>
-          Venez découvrir toutes mes réalisations !
-        </p>
-
-        <Link to='/projects' className='neo-brutalism-white neo-btn'>
-          Voir mes projets
-          <img src={arrow} alt='arrow' className='w-4 h-4 object-contain' />
-        </Link>
-      </div>
-    );
-  }
-
-  return null;
-};
+const HomeInfo = ({ stage, direction }) => (
+  <div
+    className='neo-brutalism-blue flex min-h-[214px] sm:min-h-[230px] w-full flex-col justify-center overflow-hidden px-6 py-5 sm:px-9 sm:py-7 text-white'
+    aria-live='polite'
+  >
+    {/* La clé relance l'animation d'entrée à chaque changement de texte */}
+    <div key={stage} className='stage-text' style={{ "--direction": direction }}>
+      {stage === 0 && (
+        <>
+          <h1 className='text-xl sm:text-3xl'>
+            Je m'appelle <span className='font-semibold'>Théo Fratia</span> 👋
+          </h1>
+          <p className='mt-3 sm:text-lg'>
+            J'ai {getAge()} ans et je suis diplomé d'un Mastère Expert en
+            Développement Mobile & IoT
+          </p>
+          <p className='mt-3 font-bold sm:text-lg'>
+            Actuellement en recherche d'un emploi en développement mobile.
+          </p>
+        </>
+      )}
+      {stage === 1 && (
+        <LinkCard
+          text='Venez découvrir mon parcours ainsi que mon profil.'
+          to='/about'
+          label='En savoir plus'
+        />
+      )}
+      {stage === 2 && (
+        <LinkCard
+          text='Venez découvrir toutes mes réalisations !'
+          to='/projects'
+          label='Voir mes projets'
+        />
+      )}
+    </div>
+  </div>
+);
 
 export default HomeInfo;

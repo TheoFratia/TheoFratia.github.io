@@ -5,8 +5,14 @@ import { preview } from "vite";
 import { getAge } from "../src/utils/age.js";
 
 const PAGES = [
-  // Ce texte n'apparaît qu'une fois l'avatar 3D chargé et animé
-  { path: "/", text: "Venez découvrir toutes mes réalisations" },
+  // La consigne n'apparaît qu'une fois l'avatar 3D chargé ; le texte de
+  // l'étape suivante, qu'une fois l'avatar réellement tourné
+  {
+    path: "/",
+    text: "Faites-moi tourner",
+    key: "ArrowRight",
+    textAfterKey: "mon parcours ainsi que mon profil",
+  },
   { path: "/about", text: `${getAge()} ans` },
   { path: "/projects", text: "" },
 ];
@@ -18,7 +24,7 @@ const browser = await chromium.launch({
   args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
 });
 
-const checkPage = async ({ path, text }) => {
+const checkPage = async ({ path, text, key, textAfterKey }) => {
   const errors = [];
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push(`exception : ${e.message}`));
@@ -35,14 +41,20 @@ const checkPage = async ({ path, text }) => {
 
   try {
     await page.goto(origin + path, { waitUntil: "load" });
-    await page.waitForFunction(
-      (t) => {
-        const root = document.getElementById("root");
-        return root.innerText.trim() && root.innerText.includes(t);
-      },
-      text,
-      { timeout: 60_000 }
-    );
+    const waitForText = (expected) =>
+      page.waitForFunction(
+        (t) => {
+          const root = document.getElementById("root");
+          return root.innerText.trim() && root.innerText.includes(t);
+        },
+        expected,
+        { timeout: 60_000 }
+      );
+    await waitForText(text);
+    if (key) {
+      await page.keyboard.press(key);
+      await waitForText(textAfterKey);
+    }
     await page.waitForTimeout(1000);
     const broken = await page.$$eval("img", (imgs) =>
       imgs.filter((i) => i.complete && !i.naturalWidth).map((i) => i.src)
