@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://theofratia.github.io/sitemap.xml
