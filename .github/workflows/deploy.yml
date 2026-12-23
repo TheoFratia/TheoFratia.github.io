@@ -1,0 +1,81 @@
+name: Vérifier et déployer
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Qualité du code
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Compilation
+        run: npm run build
+      - name: Installation du navigateur de test
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Ouverture de chaque page dans un navigateur
+        run: npm run test:smoke
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          if-no-files-found: error
+          retention-days: 7
+
+  # Ne démarre que si toutes les vérifications ont réussi
+  deployer:
+    needs: verifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: en-ligne
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+      - name: Publication sur gh-pages
+        working-directory: en-ligne
+        run: |
+          rsync -a --delete --exclude .git ../dist/ ./
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Aucun changement à publier"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Déploiement de ${GITHUB_SHA::7}"
+          git push
+      - name: Vérification du site en ligne
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS "https://theofratia.github.io/?v=$GITHUB_SHA-$i" | cmp -s - dist/index.html; then
+              echo "La nouvelle version est en ligne"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::La nouvelle version n'est pas en ligne après 10 minutes"
+          exit 1
