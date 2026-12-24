@@ -113,7 +113,7 @@ export const experiences = [
         company_name: "DEM, Lyon",
         icon: dem,
         iconBg: "#f3f3f3",
-        date: "avril 2024 – août 2026",
+        date: "avril 2024 – novembre 2026",
         points: [
             "Développement de Matvisio Capta, une application d'analyse de posture en Kotlin, sans capteur ni connexion Internet",
             "Développement de Matvisio Omnes, une application de bien-être au travail en C# sur Unity, disponible sur le Play Store et l'App Store",
